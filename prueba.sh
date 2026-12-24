@@ -1,5 +1,5 @@
 mkdir -p run && echo eula=true > run/eula.txt
-printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permission-level=4\n' > run/server.properties
+printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permission-level=4\npause-when-empty-seconds=0\n' > run/server.properties
 ( sleep 100
   for c in "forceload add 192 -32 352 80" "scoreboard players list" ; do echo "$c"; sleep 3; done
   sleep 20
@@ -8,5 +8,77 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute as @e[tag=nz_raiz] run data get entity @s Pos"; sleep 10
   echo "execute as @e[tag=nz_raiz] run data get entity @s Pos"; sleep 2
   echo "execute if block 260 25 12 minecraft:air"; echo "execute if block 260 24 8 minecraft:stone_bricks"; sleep 3
+  echo "forceload add 512 -16 591 79"; sleep 10
+  echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
+  echo "data get storage necropolis:mem"; sleep 2
+  echo "execute positioned 530 64 20 run function necropolis:invocar/abominacion"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/alcantarilla"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/alto"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/arana"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/aullador"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/boca"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/bomba_pus"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/bombero"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/brasa"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/ceniza"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cien_ojos"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cientifico"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cirujano"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cirujano_jefe"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/colegial"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/coloso"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cortado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cristal"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/cuervo"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/decapitado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/demonio"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/desollado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/devorador"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/enano"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/enfermera"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/estatica"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/estatua"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/flor_carne"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/fungoide"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/geoda"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/gritona"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/gusano"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/helado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/hinchado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/hueso"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/imitador"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/incendiado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/jirafa"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/madre"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/micelio"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/minero"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/miniojo"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/muerto"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/musgo"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/novia"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/obrero"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/oficinista"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/ojo_errante"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/paciente"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/palido"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/payaso"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/perro"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/policia"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/prisionero"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/prisionero_jaula"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/pulpo"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/putrefacto"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/remendado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/segador"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/sin_rostro"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/soldado"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/sombra"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/superviviente"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/television"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/titan"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/toxico"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/velocista"; sleep 1
+  echo "execute positioned 530 64 20 run function necropolis:invocar/verdugo"; sleep 1
+  sleep 15; echo "execute as @e[tag=nz_raiz] run data get entity @s Pos"; sleep 2
   echo stop ) | timeout 400 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
