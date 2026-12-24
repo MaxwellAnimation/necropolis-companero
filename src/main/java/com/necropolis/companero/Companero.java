@@ -1,7 +1,9 @@
 package com.necropolis.companero;
 
 import net.fabricmc.api.ModInitializer;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
@@ -31,6 +33,7 @@ public class Companero implements ModInitializer {
     @Override
     public void onInitialize() {
         FabricDefaultAttributeRegistry.register(SUPERVIVIENTE, Superviviente.atributos());
+        ServerMessageEvents.CHAT_MESSAGE.register((mensaje, jugador, tipo) -> Chat.oir(jugador, mensaje.signedContent()));
         CommandRegistrationCallback.EVENT.register((dispatcher, acceso, entorno) ->
                 dispatcher.register(Commands.literal("companero").executes(contexto -> {
                     ServerPlayer jugador = contexto.getSource().getPlayerOrException();
@@ -39,9 +42,17 @@ public class Companero implements ModInitializer {
                     if (nuevo == null) return 0;
                     nuevo.snapTo(jugador.blockPosition(), jugador.getYRot(), 0f);
                     nuevo.setOwnerId(jugador.getUUID());
+                    nuevo.setSkin(mundo.getRandom().nextInt(Superviviente.TOTAL_SKINS));
                     mundo.addFreshEntity(nuevo);
+                    Chat.elegirSkin(jugador, nuevo);
                     contexto.getSource().sendSuccess(() -> Component.literal("Tu compañero llegó."), false);
                     return 1;
-                })));
+                }).then(Commands.literal("skin").then(Commands.argument("numero", IntegerArgumentType.integer(1, 10)).executes(contexto -> {
+                    ServerPlayer jugador = contexto.getSource().getPlayerOrException();
+                    int numero = IntegerArgumentType.getInteger(contexto, "numero");
+                    jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(32.0),
+                            s -> s.esDe(jugador.getUUID())).forEach(s -> s.setSkin(numero - 1));
+                    return 1;
+                })))));
     }
 }

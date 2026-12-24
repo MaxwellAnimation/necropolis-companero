@@ -15,21 +15,29 @@ public class CompaneroCliente implements ClientModInitializer {
         EntityRendererRegistry.register(Companero.SUPERVIVIENTE, Dibujo::new);
     }
 
-    private static class Dibujo extends HumanoidMobRenderer<Superviviente, HumanoidRenderState, HumanoidModel<HumanoidRenderState>> {
-        private static final Identifier PIEL = Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png");
-
+    private static class Dibujo extends HumanoidMobRenderer<Superviviente, Estado, HumanoidModel<Estado>> {
         Dibujo(EntityRendererProvider.Context contexto) {
             super(contexto, new HumanoidModel<>(contexto.bakeLayer(ModelLayers.PLAYER)), 0.5f);
         }
 
         @Override
-        public HumanoidRenderState createRenderState() {
-            return new HumanoidRenderState();
+        public Estado createRenderState() {
+            return new Estado();
         }
 
         @Override
-        public Identifier getTextureLocation(HumanoidRenderState estado) {
-            return PIEL;
+        public void extractRenderState(Superviviente compa, Estado estado, float parcial) {
+            super.extractRenderState(compa, estado, parcial);
+            estado.skin = compa.getSkin();
         }
+
+        @Override
+        public Identifier getTextureLocation(Estado estado) {
+            return Identifier.fromNamespaceAndPath(Companero.ID, "textures/entity/skin" + (estado.skin + 1) + ".png");
+        }
+    }
+
+    private static class Estado extends HumanoidRenderState {
+        int skin;
     }
 }

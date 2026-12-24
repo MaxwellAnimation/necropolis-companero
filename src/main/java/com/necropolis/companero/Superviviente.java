@@ -2,6 +2,11 @@ package com.necropolis.companero;
 
 import java.util.EnumSet;
 import java.util.UUID;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -14,7 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class Superviviente extends PathfinderMob {
+    public static final int TOTAL_SKINS = 10;
+    private static final EntityDataAccessor<Integer> SKIN =
+            SynchedEntityData.defineId(Superviviente.class, EntityDataSerializers.INT);
     private UUID dueno;
+    private boolean quieto;
 
     public Superviviente(EntityType<? extends Superviviente> tipo, Level mundo) {
         super(tipo, mundo);
@@ -30,6 +39,43 @@ public class Superviviente extends PathfinderMob {
 
     public void setOwnerId(UUID id) {
         dueno = id;
+    }
+
+    public boolean esDe(UUID id) {
+        return id.equals(dueno);
+    }
+
+    public void setQuieto(boolean valor) {
+        quieto = valor;
+    }
+
+    public void setSkin(int numero) {
+        entityData.set(SKIN, Math.floorMod(numero, TOTAL_SKINS));
+    }
+
+    public int getSkin() {
+        return entityData.get(SKIN);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder datos) {
+        super.defineSynchedData(datos);
+        datos.define(SKIN, 0);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput salida) {
+        super.addAdditionalSaveData(salida);
+        salida.putInt("Skin", getSkin());
+        if (dueno != null) salida.putString("Dueno", dueno.toString());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput entrada) {
+        super.readAdditionalSaveData(entrada);
+        setSkin(entrada.getIntOr("Skin", 0));
+        String id = entrada.getStringOr("Dueno", "");
+        if (!id.isEmpty()) dueno = UUID.fromString(id);
     }
 
     private Player buscarDueno() {
@@ -57,12 +103,12 @@ public class Superviviente extends PathfinderMob {
         @Override
         public boolean canUse() {
             objetivo = buscarDueno();
-            return objetivo != null && distanceToSqr(objetivo) > 12.0;
+            return !quieto && objetivo != null && distanceToSqr(objetivo) > 12.0;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return objetivo != null && objetivo.isAlive() && distanceToSqr(objetivo) > 6.0;
+            return !quieto && objetivo != null && objetivo.isAlive() && distanceToSqr(objetivo) > 6.0;
         }
 
         @Override
