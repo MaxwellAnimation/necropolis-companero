@@ -1,34 +1,39 @@
 {
-  "schemaVersion": 1,
-  "id": "ciudad_infinita",
-  "version": "6.0.0",
-  "name": "Necrópolis Infinita",
-  "description": "Apocalipsis zombie de terror en una ciudad sin fin: hospitales, túneles, búnkeres y decenas de zombis extraños.",
-  "environment": "*",
-  "entrypoints": {
-    "main": [
-      "com.zapxcustomer.ciudad.CiudadInfinita",
-      "com.necropolis.companero.Companero"
-    ],
-    "client": [
-      "com.necropolis.companero.CompaneroCliente"
-    ],
-    "modmenu": [
-      "com.necropolis.companero.OpcionesModMenu"
-    ],
-    "voicechat": [
-      "com.necropolis.companero.PuenteVoz"
-    ]
-  },
-  "depends": {
-    "fabricloader": ">=0.20.0",
-    "minecraft": "~26.3",
-    "java": ">=25",
-    "fabric-api": "*"
-  },
-  "icon": "assets/ciudad_infinita/icon.png",
-  "suggests": {
-    "modmenu": "*",
-    "voicechat": "*"
-  }
+ "schemaVersion": 1,
+ "id": "ciudad_infinita",
+ "version": "7.0.0",
+ "name": "Necrópolis Infinita",
+ "description": "Apocalipsis zombie de terror en una ciudad sin fin: hospitales, túneles, búnkeres y decenas de zombis extraños.",
+ "environment": "*",
+ "entrypoints": {
+  "main": [
+   "com.zapxcustomer.ciudad.CiudadInfinita",
+   "com.necropolis.companero.Companero",
+   "com.necropolis.tren.Trenes"
+  ],
+  "client": [
+   "com.necropolis.companero.CompaneroCliente",
+   "com.necropolis.tren.TrenesCliente"
+  ],
+  "modmenu": [
+   "com.necropolis.companero.OpcionesModMenu"
+  ],
+  "voicechat": [
+   "com.necropolis.companero.PuenteVoz"
+  ]
+ },
+ "depends": {
+  "fabricloader": ">=0.20.0",
+  "minecraft": "~26.3",
+  "java": ">=25",
+  "fabric-api": "*"
+ },
+ "icon": "assets/ciudad_infinita/icon.png",
+ "suggests": {
+  "modmenu": "*",
+  "voicechat": "*"
+ },
+ "mixins": [
+  "necropolis_tren.mixins.json"
+ ]
 }

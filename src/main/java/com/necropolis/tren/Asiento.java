@@ -1,0 +1,69 @@
+package com.necropolis.tren;
+
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/** Asiento invisible que viaja con su tren; clic derecho para sentarse. */
+public class Asiento extends Entity {
+    private static final EntityDataAccessor<Integer> TREN = SynchedEntityData.defineId(Asiento.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DX = SynchedEntityData.defineId(Asiento.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DZ = SynchedEntityData.defineId(Asiento.class, EntityDataSerializers.FLOAT);
+
+    public Asiento(net.minecraft.world.entity.EntityType<? extends Asiento> tipo, Level mundo) {
+        super(tipo, mundo);
+        noPhysics = true;
+        setNoGravity(true);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder datos) {
+        datos.define(TREN, -1);
+        datos.define(DX, 0f);
+        datos.define(DZ, 0f);
+    }
+
+    void poner(int tren, float dx, float dz) {
+        entityData.set(TREN, tren);
+        entityData.set(DX, dx);
+        entityData.set(DZ, dz);
+    }
+
+    int tren() { return entityData.get(TREN); }
+
+    void colocar(Vagon vagon) {
+        setPos(vagon.getX() + entityData.get(DX), vagon.getY() + 1.05, vagon.getZ() + entityData.get(DZ));
+        for (Entity pasajero : getPassengers()) positionRider(pasajero);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Si su tren ya no existe, desaparece.
+        if (!level().isClientSide() && tickCount > 5 && !(level().getEntity(tren()) instanceof Vagon)) discard();
+    }
+
+    @Override
+    public InteractionResult interact(Player jugador, InteractionHand mano, Vec3 punto) {
+        if (jugador.isShiftKeyDown() || !getPassengers().isEmpty()) return InteractionResult.PASS;
+        if (!level().isClientSide()) jugador.startRiding(this);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override protected InterpolationHandler createInterpolationHandler() { return Fijo.UNICO; }
+    @Override public boolean isPickable() { return true; }
+    @Override public boolean hurtServer(ServerLevel mundo, DamageSource fuente, float dano) { return false; }
+    @Override protected void readAdditionalSaveData(ValueInput entrada) { }
+    @Override protected void addAdditionalSaveData(ValueOutput salida) { }
+}

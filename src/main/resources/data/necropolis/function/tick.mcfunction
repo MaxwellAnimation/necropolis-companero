@@ -23,7 +23,7 @@ execute if score #tor nz_var matches 10.. run scoreboard players set #tor nz_var
 execute as @e[type=#necropolis:zombis] at @s if block ~ ~ ~ minecraft:light_weighted_pressure_plate run damage @s 2 minecraft:cactus
 execute as @e[type=minecraft:marker,tag=nz_luz] at @s if block ~ ~ ~ minecraft:light run setblock ~ ~ ~ minecraft:air
 kill @e[type=minecraft:marker,tag=nz_luz]
-execute as @a at @s if items entity @s weapon.* *[minecraft:custom_data~{nz_linterna:1b}] run function necropolis:luz/encender
+execute as @a[tag=nz_lamp] at @s if items entity @s weapon.* *[minecraft:custom_data~{nz_linterna:1b}] run function necropolis:luz/encender
 execute as @a[gamemode=!creative,gamemode=!spectator] at @s if score @s nz_dano matches 1.. run function necropolis:infeccion/mordida
 execute as @a if score @s nz_man matches 1.. run function necropolis:infeccion/curar
 execute as @a if score @s nz_muertes matches 1.. run scoreboard players set @s nz_inf 0
