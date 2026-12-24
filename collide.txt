@@ -1,0 +1,15 @@
+        20: f2d
+        21: dconst_0
+        22: invokevirtual #1837               // Method net/minecraft/world/phys/AABB.expandTowards:(DDD)Lnet/minecraft/world/phys/AABB;
+        25: invokevirtual #1841               // Method net/minecraft/world/level/Level.getEntityCollisions:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;
+        28: astore_3
+        29: aload_1
+        30: invokevirtual #1303               // Method net/minecraft/world/phys/Vec3.lengthSqr:()D
+--
+         0: aload_1
+         1: aload_0
+         2: aload_2
+         3: invokevirtual #1841               // Method net/minecraft/world/level/Level.getEntityCollisions:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;
+         6: astore_3
+         7: aload_0
+         8: aload_1

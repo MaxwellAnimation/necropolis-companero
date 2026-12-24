@@ -1,0 +1,12 @@
+Compiled from "InterpolationHandler.java"
+public interface net.minecraft.world.entity.InterpolationHandler {
+  public static final net.minecraft.world.entity.InterpolationHandler NO_OP;
+  public default net.minecraft.world.entity.InterpolationTracker interpolationTracker();
+  public abstract net.minecraft.core.PositionAndRotation target();
+  public abstract boolean interpolateTo(net.minecraft.world.entity.PositionPath, float, float, boolean);
+  public abstract void interpolate();
+  public abstract void applyPredictedMovement(net.minecraft.world.phys.Vec3);
+  public abstract boolean hasActiveInterpolation();
+  public abstract void cancel();
+  static {};
+}
