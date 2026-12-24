@@ -11,7 +11,7 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute if entity @e[type=ciudad_infinita:asiento]"; sleep 2
   echo "execute as @e[type=ciudad_infinita:vagon] on passengers run tag @s add nz_montado"; sleep 2
   echo "execute if entity @e[tag=nz_montado]"; sleep 2
-  echo "execute if block 276 63 20 minecraft:smooth_stone"; echo "execute if block 276 25 16 minecraft:smooth_stone"; echo "execute if block 280 63 19 minecraft:polished_blackstone_brick_stairs"; sleep 3
+  echo "execute if block 265 60 20 minecraft:stone_brick_stairs"; echo "execute if block 299 25 20 minecraft:smooth_stone"; echo "execute if block 281 44 20 minecraft:stone_brick_stairs"; sleep 3
   echo "summon minecraft:armor_stand 280 66 20 {Tags:[\"nz_p\"]}"; sleep 1
   echo "execute as @e[tag=nz_p] run function necropolis:luz/alternar"; sleep 1
   echo "execute if entity @e[tag=nz_lamp]"; sleep 2
