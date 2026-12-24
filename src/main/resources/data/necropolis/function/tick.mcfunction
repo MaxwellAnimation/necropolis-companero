@@ -15,8 +15,8 @@ execute as @a[gamemode=!creative,gamemode=!spectator] at @s anchored eyes positi
 execute as @a[gamemode=!creative,gamemode=!spectator] at @s anchored eyes positioned ^ ^ ^24 run tag @e[tag=nz_estatua,distance=..9] add nz_visto
 execute as @e[tag=nz_estatua,tag=nz_visto] run data merge entity @s {NoAI:1b}
 execute as @e[tag=nz_estatua,tag=!nz_visto] run data merge entity @s {NoAI:0b}
-execute as @e[tag=nz_muerto] at @s if entity @a[gamemode=!creative,gamemode=!spectator][distance=..3.5] run function necropolis:especial/despertar
-execute as @e[type=minecraft:mannequin,tag=nz_imitador] at @s if entity @a[gamemode=!creative,gamemode=!spectator][distance=..4] run function necropolis:especial/imitar
+execute as @e[tag=nz_muerto] at @s if entity @a[gamemode=!creative,gamemode=!spectator,distance=..3.5] run function necropolis:especial/despertar
+execute as @e[type=minecraft:mannequin,tag=nz_imitador] at @s if entity @a[gamemode=!creative,gamemode=!spectator,distance=..4] run function necropolis:especial/imitar
 scoreboard players add #tor nz_var 1
 execute if score #tor nz_var matches 10.. as @e[type=minecraft:armor_stand,tag=nz_torreta] at @s if entity @e[type=#necropolis:zombis,distance=..14] run function necropolis:especial/torreta
 execute if score #tor nz_var matches 10.. run scoreboard players set #tor nz_var 0
