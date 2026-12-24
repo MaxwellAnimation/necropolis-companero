@@ -8,6 +8,13 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 10
   echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
   echo "execute if block 260 25 12 minecraft:air"; echo "execute if block 260 24 8 minecraft:stone_bricks"; sleep 3
+  echo "execute if entity @e[type=ciudad_infinita:asiento]"; sleep 2
+  echo "execute as @e[type=ciudad_infinita:vagon] on passengers run tag @s add nz_montado"; sleep 2
+  echo "execute if entity @e[tag=nz_montado]"; sleep 2
+  echo "execute if block 276 63 20 minecraft:smooth_stone"; echo "execute if block 276 25 16 minecraft:smooth_stone"; echo "execute if block 280 63 19 minecraft:polished_blackstone_brick_stairs"; sleep 3
+  echo "summon minecraft:armor_stand 280 66 20 {Tags:[\"nz_p\"]}"; sleep 1
+  echo "execute as @e[tag=nz_p] run function necropolis:luz/alternar"; sleep 1
+  echo "execute if entity @e[tag=nz_lamp]"; sleep 2
   echo "forceload add 512 -16 591 79"; sleep 10
   echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
   echo "data get storage necropolis:mem"; sleep 2
