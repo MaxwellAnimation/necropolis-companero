@@ -4,6 +4,9 @@ import net.fabricmc.api.ModInitializer;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.MinecraftServer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
@@ -30,9 +33,29 @@ public class Companero implements ModInitializer {
                         .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).build(clave));
     }
 
+    private static String aplicado = "";
+    private static int reloj;
+
+    /** Pasa los ajustes del menú de Mod Menu a la ciudad. */
+    private static void aplicarAjustes(MinecraftServer servidor) {
+        if (++reloj % 40 != 0) return;
+        Config c = Config.leer();
+        String estado = "" + c.eventos + c.infeccion + c.gusano + c.trenes + c.aldeanos;
+        if (estado.equals(aplicado)) return;
+        aplicado = estado;
+        String[] nombres = {"eventos", "infeccion", "gusano", "trenes", "super"};
+        boolean[] valores = {c.eventos, c.infeccion, c.gusano, c.trenes, c.aldeanos};
+        for (int i = 0; i < nombres.length; i++) {
+            servidor.getCommands().performPrefixedCommand(servidor.createCommandSourceStack().withSuppressedOutput(),
+                    "scoreboard players set #" + nombres[i] + " nz_op " + (valores[i] ? 1 : 0));
+        }
+    }
+
     @Override
     public void onInitialize() {
         FabricDefaultAttributeRegistry.register(SUPERVIVIENTE, Superviviente.atributos());
+        ServerLifecycleEvents.SERVER_STARTED.register(servidor -> aplicado = "");
+        ServerTickEvents.END_SERVER_TICK.register(Companero::aplicarAjustes);
         ServerMessageEvents.CHAT_MESSAGE.register((mensaje, jugador, tipo) -> Chat.oir(jugador, mensaje.signedContent()));
         CommandRegistrationCallback.EVENT.register((dispatcher, acceso, entorno) ->
                 dispatcher.register(Commands.literal("companero").executes(contexto -> {

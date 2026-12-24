@@ -1,0 +1,1 @@
+$execute unless data storage necropolis:mem c."$(x)_$(z)" positioned $(x) 63 $(z) if loaded ~ ~ ~ if loaded ~63 ~ ~63 if loaded ~63 ~ ~ if loaded ~ ~ ~63 if loaded ~ ~ ~-2 if block ~ -63 ~ minecraft:bedrock if block ~8 -63 ~8 minecraft:stone positioned ~32 ~ ~32 unless entity @a[distance=..48] positioned ~-32 ~ ~-32 run function necropolis:mundo/generar {x:$(x),z:$(z)}

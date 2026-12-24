@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Romper, talar y poner bloques. */
@@ -65,7 +66,7 @@ class Tareas extends Goal {
             ItemStack pila = compa.mochila.getItem(i);
             if (pila.getItem() instanceof BlockItem bloque && compa.level().getBlockState(pos).canBeReplaced()) {
                 compa.level().setBlock(pos, bloque.getBlock().defaultBlockState(), 3);
-                compa.swing(InteractionHand.MAIN_HAND);
+                compa.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 pila.shrink(1);
                 break;
             }
@@ -79,7 +80,7 @@ class Tareas extends Goal {
             compa.terminarTarea();
             return;
         }
-        if (++progreso % 5 == 0) compa.swing(InteractionHand.MAIN_HAND);
+        if (++progreso % 5 == 0) compa.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         compa.level().destroyBlockProgress(compa.getId(), pos, Math.min(9, progreso / 3));
         if (progreso < 30) return;
         compa.level().destroyBlockProgress(compa.getId(), pos, -1);

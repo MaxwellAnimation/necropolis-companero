@@ -12,14 +12,14 @@ public class PantallaOpciones extends Screen {
     private final Config config = Config.leer();
 
     public PantallaOpciones(Screen anterior) {
-        super(Component.literal("Opciones del compañero"));
+        super(Component.literal("Opciones de Necrópolis"));
         this.anterior = anterior;
     }
 
     @Override
     protected void init() {
         int x = width / 2 - 100;
-        texto(x, 12, "Opciones del compañero");
+        texto(x, 12, "Opciones de Necrópolis");
         addRenderableWidget(Button.builder(Component.literal("Compañero: " + siNo(config.activado)), boton -> {
             config.activado = !config.activado;
             boton.setMessage(Component.literal("Compañero: " + siNo(config.activado)));
@@ -35,6 +35,11 @@ public class PantallaOpciones extends Screen {
             config.modelo = "";
             boton.setMessage(Component.literal("IA: " + config.proveedor));
         }).bounds(x, 50, 200, 20).build());
+        interruptor(x - 104, 26, "Eventos", config.eventos, v -> config.eventos = v);
+        interruptor(x - 104, 50, "Infección", config.infeccion, v -> config.infeccion = v);
+        interruptor(x - 104, 74, "Gusano", config.gusano, v -> config.gusano = v);
+        interruptor(x - 104, 98, "Trenes", config.trenes, v -> config.trenes = v);
+        interruptor(x - 104, 122, "Aldeanos", config.aldeanos, v -> config.aldeanos = v);
         campo(x, 74, "API key", config.api_key, valor -> config.api_key = valor);
         campo(x, 106, "Clave de voz (Groq, opcional)", config.api_key_voz, valor -> config.api_key_voz = valor);
         campo(x, 138, "Nombre", config.nombre, valor -> config.nombre = valor);
@@ -43,6 +48,15 @@ public class PantallaOpciones extends Screen {
             config.guardar();
             onClose();
         }).bounds(x, 206, 200, 20).build());
+    }
+
+    private void interruptor(int x, int y, String titulo, boolean inicial, java.util.function.Consumer<Boolean> alCambiar) {
+        boolean[] valor = {inicial};
+        addRenderableWidget(Button.builder(Component.literal(titulo + ": " + siNo(inicial)), boton -> {
+            valor[0] = !valor[0];
+            alCambiar.accept(valor[0]);
+            boton.setMessage(Component.literal(titulo + ": " + siNo(valor[0])));
+        }).bounds(x, y, 98, 20).build());
     }
 
     private void texto(int x, int y, String contenido) {
@@ -67,6 +81,6 @@ public class PantallaOpciones extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(anterior);
+        minecraft.gui.setScreen(anterior);
     }
 }

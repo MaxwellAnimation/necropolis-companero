@@ -9,6 +9,11 @@ import net.fabricmc.loader.api.FabricLoader;
 
 public class Config {
     public boolean activado = true;
+    public boolean eventos = true;
+    public boolean infeccion = true;
+    public boolean gusano = true;
+    public boolean trenes = true;
+    public boolean aldeanos = true;
     public String proveedor = "groq";
     public String api_key = "";
     public String modelo = "";

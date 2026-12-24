@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "necropolis_companero",
-  "version": "0.3.0",
-  "name": "Necrópolis: Compañero",
-  "description": "Un superviviente que te acompaña.",
+  "id": "ciudad_infinita",
+  "version": "6.0.0",
+  "name": "Necrópolis Infinita",
+  "description": "Apocalipsis zombie de terror en una ciudad sin fin: hospitales, túneles, búnkeres y decenas de zombis extraños.",
   "environment": "*",
   "entrypoints": {
     "main": [
+      "com.zapxcustomer.ciudad.CiudadInfinita",
       "com.necropolis.companero.Companero"
     ],
     "client": [
@@ -20,12 +21,12 @@
     ]
   },
   "depends": {
+    "fabricloader": ">=0.20.0",
     "minecraft": "~26.3",
     "java": ">=25",
-    "fabricloader": ">=0.20.0",
     "fabric-api": "*"
   },
-  "icon": "assets/necropolis_companero/icon.png",
+  "icon": "assets/ciudad_infinita/icon.png",
   "suggests": {
     "modmenu": "*",
     "voicechat": "*"

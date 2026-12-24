@@ -12,3 +12,4 @@ jobs:
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: companero-jar, path: build/libs/*.jar }
+      - run: bash prueba.sh

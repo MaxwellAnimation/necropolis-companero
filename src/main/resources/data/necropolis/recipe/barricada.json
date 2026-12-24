@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["PPP", "SSS"], "key": {"P": "#minecraft:planks", "S": "minecraft:stick"}, "result": {"id": "minecraft:oak_fence", "count": 6, "components": {"minecraft:item_name": {"text": "Barricada", "color": "yellow"}}}}

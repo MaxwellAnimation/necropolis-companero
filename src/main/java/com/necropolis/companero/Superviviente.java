@@ -156,7 +156,6 @@ public class Superviviente extends PathfinderMob {
 
     @Override
     public void aiStep() {
-        updateSwingTime();
         super.aiStep();
         if (!(level() instanceof ServerLevel mundo) || !isAlive()) return;
         if (pausaRecoger > 0) pausaRecoger--;

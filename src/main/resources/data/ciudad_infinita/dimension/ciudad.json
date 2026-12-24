@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:plains",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 121
+        },
+        {
+          "block": "minecraft:dirt",
+          "height": 5
+        },
+        {
+          "block": "minecraft:polished_andesite",
+          "height": 1
+        }
+      ]
+    }
+  }
+}
