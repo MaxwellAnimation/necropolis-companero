@@ -15,6 +15,8 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "summon minecraft:armor_stand 280 66 20 {Tags:[\"nz_p\"]}"; sleep 1
   echo "execute as @e[tag=nz_p] run function necropolis:luz/alternar"; sleep 1
   echo "execute if entity @e[tag=nz_lamp]"; sleep 2
+  for i in $(seq 1 12); do echo "loot spawn 280 80 20 loot necropolis:botin"; sleep 1; done
+  echo "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:written_book\"}}] run data get entity @s Item"; sleep 3
   echo "forceload add 512 -16 591 79"; sleep 10
   echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
   echo "data get storage necropolis:mem"; sleep 2
