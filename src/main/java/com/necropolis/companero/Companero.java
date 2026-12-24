@@ -37,6 +37,10 @@ public class Companero implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, acceso, entorno) ->
                 dispatcher.register(Commands.literal("companero").executes(contexto -> {
                     ServerPlayer jugador = contexto.getSource().getPlayerOrException();
+                    if (!Config.leer().activado) {
+                        contexto.getSource().sendSuccess(() -> Component.literal("El compañero está desactivado en las opciones."), false);
+                        return 0;
+                    }
                     ServerLevel mundo = jugador.level();
                     Superviviente nuevo = SUPERVIVIENTE.create(mundo, EntitySpawnReason.COMMAND);
                     if (nuevo == null) return 0;

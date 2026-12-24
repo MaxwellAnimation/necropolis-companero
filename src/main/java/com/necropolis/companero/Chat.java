@@ -5,6 +5,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 public final class Chat {
     private Chat() {}
@@ -16,7 +18,8 @@ public final class Chat {
 
     static void oir(ServerPlayer jugador, String texto) {
         Config config = Config.leer();
-        String nombre = config.nombre == null || config.nombre.isBlank() ? "Compa" : config.nombre.trim();
+        String nombre = config.nombreLimpio();
+        if (!config.activado) return;
         if (!texto.toLowerCase().contains(nombre.toLowerCase())) return;
 
         List<Superviviente> cerca = jugador.level().getEntitiesOfClass(Superviviente.class,
@@ -30,7 +33,10 @@ public final class Chat {
         }
         String sistema = "Eres " + nombre + ", un superviviente en un apocalipsis zombie dentro de Minecraft. "
                 + "Acompañas al jugador. Responde en español, en menos de 30 palabras. "
-                + "Si te pide que te quedes o esperes, termina con [QUEDARSE]. Si pide que lo sigas, termina con [SEGUIR].";
+                + "Puedes actuar escribiendo al final una o varias etiquetas, solo si el jugador lo pide: "
+                + "[QUEDARSE] esperar; [SEGUIR] seguirlo; [TALAR] cortar un árbol cercano; [ROMPER] romper el bloque que él mira; "
+                + "[PONER] poner un bloque de tu mochila donde él mira; [DAR] entregarle lo que llevas. "
+                + "En tu mochila tienes: " + compa.inventario();
 
         IA.preguntar(config, sistema, texto).whenComplete((respuesta, error) ->
                 jugador.level().getServer().execute(() -> {
@@ -39,10 +45,21 @@ public final class Chat {
                         return;
                     }
                     if (respuesta.contains("[QUEDARSE]")) compa.setQuieto(true);
-                    if (respuesta.contains("[SEGUIR]")) compa.setQuieto(false);
-                    String limpio = respuesta.replace("[QUEDARSE]", "").replace("[SEGUIR]", "").trim();
+                    if (respuesta.contains("[SEGUIR]")) {
+                        compa.setQuieto(false);
+                        compa.terminarTarea();
+                    }
+                    if (respuesta.contains("[TALAR]")) compa.talar();
+                    if (respuesta.contains("[DAR]")) compa.entregar();
+                    HitResult mira = jugador.pick(6.0, 1.0f, false);
+                    if (mira instanceof BlockHitResult bloque && mira.getType() == HitResult.Type.BLOCK) {
+                        if (respuesta.contains("[ROMPER]")) compa.ordenarRomper(bloque.getBlockPos());
+                        if (respuesta.contains("[PONER]")) compa.ordenarPoner(bloque.getBlockPos().relative(bloque.getDirection()));
+                    }
+                    String limpio = respuesta.replaceAll("\\[[A-ZÁÉÍÓÚ]+\\]", "").trim();
                     if (limpio.length() > 250) limpio = limpio.substring(0, 250);
                     decir(jugador, "<" + nombre + "> " + limpio);
+                    if (config.voz) Voz.hablar(config, jugador, compa, limpio);
                 }));
     }
 

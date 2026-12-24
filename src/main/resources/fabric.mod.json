@@ -1,13 +1,33 @@
 {
   "schemaVersion": 1,
   "id": "necropolis_companero",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Necrópolis: Compañero",
   "description": "Un superviviente que te acompaña.",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.necropolis.companero.Companero"],
-    "client": ["com.necropolis.companero.CompaneroCliente"]
+    "main": [
+      "com.necropolis.companero.Companero"
+    ],
+    "client": [
+      "com.necropolis.companero.CompaneroCliente"
+    ],
+    "modmenu": [
+      "com.necropolis.companero.OpcionesModMenu"
+    ],
+    "voicechat": [
+      "com.necropolis.companero.PuenteVoz"
+    ]
   },
-  "depends": { "minecraft": "~26.3", "java": ">=25", "fabricloader": ">=0.20.0", "fabric-api": "*" }
+  "depends": {
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabricloader": ">=0.20.0",
+    "fabric-api": "*"
+  },
+  "icon": "assets/necropolis_companero/icon.png",
+  "suggests": {
+    "modmenu": "*",
+    "voicechat": "*"
+  }
 }

@@ -1,6 +1,12 @@
 package com.necropolis.companero;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.text2speech.Narrator;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.KeyMapping;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -13,6 +19,17 @@ public class CompaneroCliente implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(Companero.SUPERVIVIENTE, Dibujo::new);
+        KeyMapping hablar = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.necropolis_companero.hablar", InputConstants.KEY_V, KeyMapping.Category.MISC));
+        ClientTickEvents.END_CLIENT_TICK.register(juego -> Oido.tecla(juego, hablar.isDown()));
+        ClientReceiveMessageEvents.GAME.register((mensaje, encima) -> {
+            Config config = Config.leer();
+            String prefijo = "<" + config.nombreLimpio() + "> ";
+            String texto = mensaje.getString();
+            if (config.voz && !"openai".equals(config.proveedor) && texto.startsWith(prefijo)) {
+                Narrator.getNarrator().say(texto.substring(prefijo.length()), false);
+            }
+        });
     }
 
     private static class Dibujo extends HumanoidMobRenderer<Superviviente, Estado, HumanoidModel<Estado>> {
