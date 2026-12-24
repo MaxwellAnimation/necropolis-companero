@@ -1,0 +1,1 @@
+tasks.register('cp') { doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath } }

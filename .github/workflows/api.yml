@@ -1,0 +1,19 @@
+name: api
+on: { push: { branches: [api-tmp] } }
+permissions: { contents: write }
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.8.2' }
+      - run: |
+          CP=$(gradle -q -I /dev/null cp -b api.gradle 2>/dev/null | grep CP= | cut -c4-) || true
+          [ -z "$CP" ] && { cat api.gradle >> build.gradle; CP=$(gradle -q cp | grep CP= | cut -c4-); }
+          mkdir out
+          for c in net.minecraft.world.entity.Entity net.minecraft.world.entity.InterpolationHandler net.minecraft.world.level.EntityGetter net.minecraft.world.level.CollisionGetter net.minecraft.world.entity.EntityType\$Builder net.minecraft.client.renderer.entity.NoopRenderer net.fabricmc.fabric.api.event.player.UseItemCallback net.minecraft.world.item.component.CustomData net.minecraft.world.InteractionResult net.minecraft.world.entity.vehicle.boat.AbstractBoat; do javap -cp "$CP" -p "$c" > "out/$c.txt" 2>&1 || true; done
+          javap -cp "$CP" -p -c net.minecraft.world.entity.Entity | grep -B3 -A3 getEntityCollisions > out/collide.txt || true
+          cd out && git init -q && git checkout -qb api-out && git add . && git -c user.name=ci -c user.email=ci@x commit -qm api && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} api-out
