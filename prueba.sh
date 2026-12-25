@@ -89,5 +89,6 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute positioned 530 64 20 run function necropolis:invocar/velocista"; sleep 1
   echo "execute positioned 530 64 20 run function necropolis:invocar/verdugo"; sleep 1
   sleep 15; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
-  echo stop ) | timeout 400 gradle runServer --console=plain > servidor.log 2>&1 || true
-grep -nE 'ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
+  for c in "600 0" "900 0" "1200 0" "600 600" "-900 600" "1500 -600" "-1500 -900"; do set -- $c; ax=$(( ($1/64)*64 )); az=$(( ($2/64)*64 )); echo "forceload add $ax $az $((ax+63)) $((az+63))"; sleep 6; echo "function necropolis:mundo/celda {x:$ax,z:$az}"; sleep 3; done
+  echo stop ) | timeout 500 gradle runServer --console=plain > servidor.log 2>&1 || true
+grep -nE 'Zona |ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150

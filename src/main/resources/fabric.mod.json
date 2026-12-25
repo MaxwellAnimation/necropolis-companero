@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "id": "ciudad_infinita",
- "version": "7.0.0",
+ "version": "8.0.0",
  "name": "Necrópolis Infinita",
  "description": "Apocalipsis zombie de terror en una ciudad sin fin: hospitales, túneles, búnkeres y decenas de zombis extraños.",
  "environment": "*",
@@ -9,7 +9,8 @@
   "main": [
    "com.zapxcustomer.ciudad.CiudadInfinita",
    "com.necropolis.companero.Companero",
-   "com.necropolis.tren.Trenes"
+   "com.necropolis.tren.Trenes",
+   "com.necropolis.mundo.Mundo"
   ],
   "client": [
    "com.necropolis.companero.CompaneroCliente",
@@ -34,6 +35,7 @@
   "voicechat": "*"
  },
  "mixins": [
-  "necropolis_tren.mixins.json"
+  "necropolis_tren.mixins.json",
+  "necropolis_mundo.mixins.json"
  ]
 }

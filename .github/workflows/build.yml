@@ -17,7 +17,7 @@ jobs:
       - run: bash prueba.sh
       - name: Publicar el jar en la rama descargas
         run: |
-          mkdir /tmp/d && cp build/libs/Necropolis-Infinita-7.0.0.jar /tmp/d/Necropolis-Infinita.jar
+          mkdir /tmp/d && cp build/libs/Necropolis-Infinita-8.0.0.jar /tmp/d/Necropolis-Infinita.jar
           cd /tmp/d && git init -q -b descargas && git add . 
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Jar compilado"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" descargas
