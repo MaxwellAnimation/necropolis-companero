@@ -93,3 +93,15 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   sleep 15; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
   echo stop ) | timeout 400 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
+python3 - <<'P'
+import zipfile,glob,os
+for j in glob.glob(os.path.expanduser('~/.gradle/caches/**/*.jar'),recursive=True)+glob.glob('.gradle/**/*.jar',recursive=True):
+    z=zipfile.ZipFile(j); hits=0; seen=set()
+    for n in z.namelist():
+        if n.startswith('data/minecraft/loot_table/') and n.endswith('.json'):
+            t=z.read(n).decode()
+            for k in ('set_components','set_name','set_potion','set_damage'):
+                if k in t and k not in seen:
+                    seen.add(k); i=t.index(k); print('VAN',n,k,' '.join(t[max(0,i-300):i+200].split()))
+    if seen: break
+P
