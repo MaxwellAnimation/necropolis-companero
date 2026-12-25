@@ -57,7 +57,7 @@ public final class Paisaje {
         double max = switch (zona) { case MONTANA -> 38; case COLINAS -> 12; case BOSQUE, NIEVE -> 4; default -> 0; };
         if (max == 0) return 0;
         // La estación de metro necesita quedar despejada.
-        if (Math.floorMod(x, 128) < 52 && Math.floorMod(z, 64) < 27) return 0;
+        if (Math.floorMod(x, 384) < 52 && Math.floorMod(z, 64) < 27) return 0;
         int lx = Math.floorMod(x, REGION), lz = Math.floorMod(z, REGION);
         double borde = Math.min(1, Math.min(Math.min(lx, REGION - 1 - lx), Math.min(lz, REGION - 1 - lz)) / 48.0);
         double r = 0.75 * ruido(semilla, x, z, 48) + 0.25 * ruido(semilla, x, z, 16);

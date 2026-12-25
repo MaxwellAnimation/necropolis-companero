@@ -24,7 +24,7 @@ public abstract class ColisionTren {
         AABB zona = yo.getBoundingBox().expandTowards(movimiento).inflate(0.1);
         List<VoxelShape> lista = null;
         for (Vagon tren : Vagon.ACTIVOS) {
-            if (tren.isRemoved()) { Vagon.ACTIVOS.remove(tren); continue; }
+            if (tren.isRemoved()) { Vagon.ACTIVOS.removeIf(v -> v == tren); continue; }
             if (tren.level() != yo.level()) continue;
             if (lista == null) lista = new ArrayList<>(original);
             tren.formas(zona, lista);

@@ -13,13 +13,13 @@ execute if score #s nz_var matches 8 run function necropolis:subsuelo/huevos
 function necropolis:tren/via_metro
 function necropolis:tren/via_superficie
 $scoreboard players set #est nz_var $(x)
-scoreboard players operation #est nz_var %= #128 nz_var
+scoreboard players operation #est nz_var %= #384 nz_var
 $scoreboard players set #gx nz_var $(x)
-scoreboard players operation #gx nz_var %= #128 nz_var
+scoreboard players operation #gx nz_var %= #384 nz_var
 execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_metro
 execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_superficie
 $scoreboard players set #gx nz_var $(x)
-scoreboard players operation #gx nz_var %= #256 nz_var
+scoreboard players operation #gx nz_var %= #768 nz_var
 execute if score #gx nz_var matches 0 positioned ~24 ~-38 ~12 run function necropolis:tren/crear_metro
 execute if score #gx nz_var matches 0 positioned ~48 ~1 ~ run function necropolis:tren/crear_superficie
 execute store result score #l nz_var run random value 1..30

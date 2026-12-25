@@ -28,7 +28,10 @@ public class Vagon extends Entity {
     private static final EntityDataAccessor<Integer> ORIGEN = SynchedEntityData.defineId(Vagon.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> PUERTAS = SynchedEntityData.defineId(Vagon.class, EntityDataSerializers.BOOLEAN);
 
-    private static final double TRAMO = 128, VMAX = 0.9, ACELERA = 0.015;
+    private static final EntityDataAccessor<Integer> INTERIOR = SynchedEntityData.defineId(Vagon.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> PUNTA = SynchedEntityData.defineId(Vagon.class, EntityDataSerializers.BOOLEAN);
+    static final double[] UNION = {-4.8, 4.6};
+    private static final double TRAMO = 384, VMAX = 0.9, ACELERA = 0.015;
     private static final double[] PUERTA = {-9.5, 0, 9.5};
     private static final double[] ASIENTOS = {-12.5, -6.7, -3.0, 2.8, 6.7, 12.5};
 
@@ -51,6 +54,8 @@ public class Vagon extends Entity {
         datos.define(VEL, 0f);
         datos.define(ORIGEN, Integer.MIN_VALUE);
         datos.define(PUERTAS, false);
+        datos.define(INTERIOR, 0);
+        datos.define(PUNTA, false);
     }
 
     @Override protected InterpolationHandler createInterpolationHandler() { return Fijo.UNICO; }
@@ -69,6 +74,7 @@ public class Vagon extends Entity {
         espera = entrada.getIntOr("espera", 0);
         recorrido = entrada.getDoubleOr("recorrido", 0);
         vel = entrada.getDoubleOr("vel", 0);
+        entityData.set(INTERIOR, entrada.getIntOr("interior", 0));
         entityData.set(ORIGEN, entrada.getIntOr("origen", Integer.MIN_VALUE));
         entityData.set(AVANCE, (float) entrada.getDoubleOr("avance", 0));
     }
@@ -79,6 +85,7 @@ public class Vagon extends Entity {
         salida.putInt("espera", espera);
         salida.putDouble("recorrido", recorrido);
         salida.putDouble("vel", vel);
+        salida.putInt("interior", entityData.get(INTERIOR));
         salida.putInt("origen", entityData.get(ORIGEN));
         salida.putDouble("avance", entityData.get(AVANCE));
     }
@@ -86,7 +93,7 @@ public class Vagon extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!ACTIVOS.contains(this)) ACTIVOS.add(this);
+        if (ACTIVOS.stream().noneMatch(v -> v == this)) ACTIVOS.add(this);
         double antes = getX();
         if (level() instanceof ServerLevel mundo) conducir(mundo);
         else seguir();
@@ -102,6 +109,8 @@ public class Vagon extends Entity {
         if (entityData.get(ORIGEN) == Integer.MIN_VALUE) entityData.set(ORIGEN, (int) Math.floor(getX()));
         if (!iniciado) {
             iniciado = true;
+            entityData.set(PUNTA, sentido == 1);
+            for (int i = 0; i < UNION.length; i++) moverInterior(mundo, i);
             boolean abiertas = vel == 0;
             entityData.set(PUERTAS, abiertas);
             moverPuertas(mundo, abiertas);
@@ -141,7 +150,9 @@ public class Vagon extends Entity {
         if (origen == Integer.MIN_VALUE) return;
         double meta = origen + entityData.get(AVANCE);
         double x = getX() + entityData.get(VEL);
-        x = Math.abs(meta - x) > 6 ? meta : x + (meta - x) * 0.15;
+        double error = meta - x;
+        if (Math.abs(error) > 8) x = meta;
+        else if (Math.abs(error) > 0.05) x += error * 0.08;
         if (Math.abs(meta - x) < 0.01 && entityData.get(VEL) == 0f) x = meta;
         setPos(x, getY(), getZ());
     }
@@ -157,7 +168,7 @@ public class Vagon extends Entity {
     }
 
     private void atropellar(ServerLevel mundo) {
-        double frente = getX() + 14 * sentido;
+        double frente = getX() + (entityData.get(PUNTA) ? 17.6 : 14) * sentido;
         AABB zona = new AABB(Math.min(frente, frente + 2.5 * sentido), getY() + 0.1, getZ() - 1.6,
                 Math.max(frente, frente + 2.5 * sentido), getY() + 3.5, getZ() + 1.6);
         for (LivingEntity victima : mundo.getEntitiesOfClass(LivingEntity.class, zona)) {
@@ -166,6 +177,20 @@ public class Vagon extends Entity {
             victima.push(sentido * 1.2, 0.4, victima.getZ() >= getZ() ? 0.7 : -0.7);
             victima.needsSync = true;
         }
+    }
+
+    /** Puerta entre dos vagones: se desliza hacia el lado. */
+    void alternarInterior(int cual) {
+        if (!(level() instanceof ServerLevel mundo)) return;
+        entityData.set(INTERIOR, entityData.get(INTERIOR) ^ (1 << cual));
+        moverInterior(mundo, cual);
+        mundo.playSound(null, getX() + UNION[cual], getY() + 2, getZ(), net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_OPEN,
+                net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    private void moverInterior(ServerLevel mundo, int cual) {
+        String estado = (entityData.get(INTERIOR) & (1 << cual)) != 0 ? "abrir" : "cerrar";
+        Trenes.comando(mundo, "execute as " + getStringUUID() + " run function necropolis:tren/interior_" + estado + cual);
     }
 
     private void puertas(ServerLevel mundo, boolean abiertas) {
@@ -180,6 +205,13 @@ public class Vagon extends Entity {
     private void crearAsientos(ServerLevel mundo) {
         AABB zona = new AABB(position(), position()).inflate(18, 4, 4);
         if (mundo.getEntitiesOfClass(Asiento.class, zona).stream().anyMatch(a -> a.tren() == getId())) return;
+        for (int i = 0; i < UNION.length; i++) {
+            Asiento puerta = Trenes.ASIENTO.create(mundo, EntitySpawnReason.TRIGGERED);
+            if (puerta == null) continue;
+            puerta.ponerPuerta(getId(), i, (float) (UNION[i] + 0.1));
+            puerta.colocar(this);
+            mundo.addFreshEntity(puerta);
+        }
         for (double x : ASIENTOS) {
             for (double z : new double[]{-0.95, 0.95}) {
                 Asiento asiento = Trenes.ASIENTO.create(mundo, EntitySpawnReason.TRIGGERED);
@@ -193,12 +225,22 @@ public class Vagon extends Entity {
 
     /** Partes sólidas del tren, en coordenadas del mundo. */
     public void formas(AABB zona, List<VoxelShape> lista) {
-        if (isRemoved() || !zona.intersects(new AABB(getX() - 17, getY() - 1, getZ() - 2, getX() + 17, getY() + 5, getZ() + 2))) return;
+        if (isRemoved() || !zona.intersects(new AABB(getX() - 19, getY() - 1, getZ() - 2, getX() + 19, getY() + 5, getZ() + 2))) return;
         List<double[]> cajas = new ArrayList<>();
         cajas.add(new double[]{-14, 0, -1.6, 14, 1, 1.6});
         cajas.add(new double[]{-14, 3.6, -1.6, 14, 3.9, 1.6});
         for (double fin : new double[]{-14, 13.8}) cajas.add(new double[]{fin, 1, -1.5, fin + 0.2, 3.6, 1.5});
-        for (double union : new double[]{-4.8, 4.6}) {
+        if (entityData.get(PUNTA)) {
+            double[][] nariz = {{0.1, 3.0, 1.45}, {0.15, 2.35, 1.25}, {0.2, 1.7, 0.95}, {0.25, 1.05, 0.6}};
+            for (int i = 0; i < nariz.length; i++) {
+                double[] n = nariz[i];
+                cajas.add(new double[]{14 + i * 0.9, n[0], -n[2], 14.9 + i * 0.9, n[1], n[2]});
+                cajas.add(new double[]{-14.9 - i * 0.9, n[0], -n[2], -14 - i * 0.9, n[1], n[2]});
+            }
+        }
+        for (int i = 0; i < UNION.length; i++) {
+            double union = UNION[i];
+            if ((entityData.get(INTERIOR) & (1 << i)) == 0) cajas.add(new double[]{union, 1, -0.7, union + 0.2, 3.6, 0.7});
             cajas.add(new double[]{union, 1, -1.5, union + 0.2, 3.6, -0.7});
             cajas.add(new double[]{union, 1, 0.7, union + 0.2, 3.6, 1.5});
         }

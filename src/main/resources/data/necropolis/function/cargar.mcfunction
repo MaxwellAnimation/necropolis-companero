@@ -9,6 +9,8 @@ scoreboard objectives add nz_t dummy
 scoreboard players add #id nz_var 0
 scoreboard players set #128 nz_var 128
 scoreboard players set #256 nz_var 256
+scoreboard players set #384 nz_var 384
+scoreboard players set #768 nz_var 768
 scoreboard objectives add nz_op dummy
 scoreboard objectives add nz_puerta dummy
 scoreboard objectives add nz_inf dummy

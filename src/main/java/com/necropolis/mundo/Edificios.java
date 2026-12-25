@@ -15,7 +15,7 @@ final class Edificios {
         ox = Math.floorDiv(l.x0, 32) * 32;
         oz = Math.floorDiv(l.z0, 32) * 32;
         // En las estaciones, la mitad norte de la celda es la entrada del metro.
-        if (Math.floorMod(ox, 128) < 64 && Math.floorMod(oz, 64) == 0) return;
+        if (Math.floorMod(ox, 384) < 64 && Math.floorMod(oz, 64) == 0) return;
         // No construir encima del camino.
         int m = Math.floorMod(ox, 192);
         if (m + 6 <= 99 && m + 24 >= 93) return;
