@@ -1,1 +1,0 @@
-{"pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:written_book", "functions": [{"type": "minecraft:set_components", "components": {"minecraft:written_book_content": {"title": {"raw": "T"}, "author": "A", "pages": [{"raw": "hola"}]}}}]}]}]}

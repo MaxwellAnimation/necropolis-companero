@@ -17,8 +17,6 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute if entity @e[tag=nz_lamp]"; sleep 2
   for i in $(seq 1 12); do echo "loot spawn 280 80 20 loot necropolis:botin"; sleep 1; done
   echo "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:written_book\"}}] run data get entity @s Item"; sleep 3
-  for t in zz_a zz_b; do echo "kill @e[type=minecraft:item]"; sleep 1; echo "loot spawn 280 80 20 loot necropolis:$t"; sleep 1; echo "say caso $t"; echo "execute as @e[type=minecraft:item] run data get entity @s Item"; sleep 2; done
-  echo "give @a minecraft:stone"; echo "summon minecraft:item 280 80 20 {Item:{id:\"minecraft:written_book\",count:1,components:{\"minecraft:written_book_content\":{title:\"D\",author:\"A\",pages:[\"uno\"]}}},Tags:[\"zz\"]}"; sleep 2; echo "data get entity @e[tag=zz,limit=1] Item"; sleep 2
   echo "forceload add 512 -16 591 79"; sleep 10
   echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
   echo "data get storage necropolis:mem"; sleep 2
@@ -93,21 +91,3 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   sleep 15; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
   echo stop ) | timeout 400 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
-python3 - <<'P'
-import zipfile,glob,os,io
-def abrir(z,d=0):
-    seen=set()
-    for n in z.namelist():
-        if n.startswith('data/minecraft/loot_table/') and n.endswith('.json'):
-            t=z.read(n).decode()
-            for k in ('set_components','set_name','set_potion','set_damage','enchant_randomly'):
-                if k in t and k not in seen:
-                    seen.add(k); i=t.index(k); print('VAN',n,k,' '.join(t[max(0,i-200):i+200].split()))
-        elif d<1 and n.endswith('.jar') and 'server' in n:
-            if abrir(zipfile.ZipFile(io.BytesIO(z.read(n))),1): return True
-    return bool(seen)
-js=glob.glob(os.path.expanduser('~/.gradle/caches/fabric-loom/**/*.jar'),recursive=True)+glob.glob('.gradle/**/*.jar',recursive=True)
-print('VAN jars',len(js),js[:8])
-for j in js:
-    if abrir(zipfile.ZipFile(j)): break
-P
