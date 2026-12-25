@@ -38,6 +38,7 @@ public class Vagon extends Entity {
     /** Trenes cargados, para que las colisiones los encuentren rápido. */
     public static final List<Vagon> ACTIVOS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    private final List<Asiento> asientos = new ArrayList<>();
     private int espera, sentido = 1;
     private double recorrido, vel;
     private boolean activado = true, iniciado;
@@ -98,11 +99,10 @@ public class Vagon extends Entity {
         if (level() instanceof ServerLevel mundo) conducir(mundo);
         else seguir();
         double paso = getX() - antes;
-        if (paso != 0) llevar(antes, paso);
+        llevar(antes, paso);
         for (Entity pasajero : getPassengers()) pasajero.setPos(getX(), getY(), getZ());
-        for (Asiento asiento : level().getEntitiesOfClass(Asiento.class, new AABB(position(), position()).inflate(18, 4, 4))) {
-            if (asiento.tren() == getId()) asiento.colocar(this);
-        }
+        asientos.removeIf(a -> a.isRemoved());
+        for (Asiento asiento : asientos) asiento.colocar(this);
     }
 
     private void conducir(ServerLevel mundo) {
@@ -157,13 +157,37 @@ public class Vagon extends Entity {
         setPos(x, getY(), getZ());
     }
 
+    void registrar(Asiento asiento) {
+        if (asientos.stream().noneMatch(a -> a == asiento)) asientos.add(asiento);
+    }
+
+    /** Red de seguridad: quien va dentro no se hunde en el piso ni sale por una pared. */
+    private void contener(Entity otro) {
+        double x = otro.getX() - getX(), y = otro.getY() - getY(), z = otro.getZ() - getZ();
+        if (Math.abs(x) > 14 || Math.abs(z) > 1.5 || y < -0.3 || y > 3.6) return;
+        double ny = Math.max(y, 1.0), nz = z;
+        boolean enPuerta = false;
+        if (entityData.get(PUERTAS)) for (double p : PUERTA) enPuerta |= Math.abs(x - p) < 0.85;
+        if (!enPuerta) nz = Math.max(-1.05, Math.min(1.05, z));
+        double nx = Math.max(-13.5, Math.min(13.5, x));
+        if (ny == y && nz == z && nx == x) return;
+        otro.setPos(getX() + nx, getY() + ny, getZ() + nz);
+        if (ny != y) {
+            otro.setDeltaMovement(otro.getDeltaMovement().multiply(1, 0, 1));
+            otro.setOnGround(true);
+            otro.resetFallDistance();
+        }
+    }
+
     /** Lleva sin tirones a quien va de pie dentro (cada jugador se mueve en su propio juego). */
     private void llevar(double antes, double paso) {
-        AABB dentro = new AABB(antes - 14, getY() + 0.5, getZ() - 1.4, antes + 14, getY() + 3.6, getZ() + 1.4);
+        AABB dentro = new AABB(antes - 14, getY() - 0.3, getZ() - 1.4, antes + 14, getY() + 3.6, getZ() + 1.4);
         for (Entity otro : level().getEntities(this, dentro)) {
             if (otro.isPassenger() || otro instanceof Asiento || otro.getVehicle() == this) continue;
             boolean mio = otro instanceof Player jugador ? level().isClientSide() && jugador.isLocalPlayer() : !level().isClientSide();
-            if (mio) otro.setPos(otro.getX() + paso, otro.getY(), otro.getZ());
+            if (!mio) continue;
+            if (paso != 0) otro.setPos(otro.getX() + paso, otro.getY(), otro.getZ());
+            contener(otro);
         }
     }
 

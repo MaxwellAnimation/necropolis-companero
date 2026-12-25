@@ -16,51 +16,16 @@ public final class Chat {
         "señor de corbata", "persona con capucha morada", "policía", "viajero con bufanda roja", "rebelde de pelo rosado con mascarilla"
     };
 
+    /** Contesta aunque no digan su nombre: a todo lo que se diga cerca de él. */
     static void oir(ServerPlayer jugador, String texto) {
         Config config = Config.leer();
-        String nombre = config.nombreLimpio();
         if (!config.activado) return;
-        if (!texto.toLowerCase().contains(nombre.toLowerCase())) return;
-
-        List<Superviviente> cerca = jugador.level().getEntitiesOfClass(Superviviente.class,
-                jugador.getBoundingBox().inflate(32.0), s -> s.esDe(jugador.getUUID()));
+        List<Superviviente> cerca = jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(48.0));
         if (cerca.isEmpty()) return;
-        Superviviente compa = cerca.get(0);
-
-        if (config.api_key == null || config.api_key.isBlank()) {
-            decir(jugador, "Falta la API key en config/necropolis_companero.json");
-            return;
-        }
-        String sistema = "Eres " + nombre + ", un superviviente en un apocalipsis zombie dentro de Minecraft. "
-                + "Acompañas al jugador. Responde en español, en menos de 30 palabras. "
-                + "Puedes actuar escribiendo al final una o varias etiquetas, solo si el jugador lo pide: "
-                + "[QUEDARSE] esperar; [SEGUIR] seguirlo; [TALAR] cortar un árbol cercano; [ROMPER] romper el bloque que él mira; "
-                + "[PONER] poner un bloque de tu mochila donde él mira; [DAR] entregarle lo que llevas. "
-                + "En tu mochila tienes: " + compa.inventario();
-
-        IA.preguntar(config, sistema, texto).whenComplete((respuesta, error) ->
-                jugador.level().getServer().execute(() -> {
-                    if (error != null) {
-                        decir(jugador, causa(error));
-                        return;
-                    }
-                    if (respuesta.contains("[QUEDARSE]")) compa.setQuieto(true);
-                    if (respuesta.contains("[SEGUIR]")) {
-                        compa.setQuieto(false);
-                        compa.terminarTarea();
-                    }
-                    if (respuesta.contains("[TALAR]")) compa.talar();
-                    if (respuesta.contains("[DAR]")) compa.entregar();
-                    HitResult mira = jugador.pick(6.0, 1.0f, false);
-                    if (mira instanceof BlockHitResult bloque && mira.getType() == HitResult.Type.BLOCK) {
-                        if (respuesta.contains("[ROMPER]")) compa.ordenarRomper(bloque.getBlockPos());
-                        if (respuesta.contains("[PONER]")) compa.ordenarPoner(bloque.getBlockPos().relative(bloque.getDirection()));
-                    }
-                    String limpio = respuesta.replaceAll("\\[[A-ZÁÉÍÓÚ]+\\]", "").trim();
-                    if (limpio.length() > 250) limpio = limpio.substring(0, 250);
-                    decir(jugador, "<" + nombre + "> " + limpio);
-                    if (config.voz) Voz.hablar(config, jugador, compa, limpio);
-                }));
+        boolean nombrado = texto.toLowerCase().contains(config.nombreLimpio().toLowerCase());
+        Superviviente compa = cerca.stream().filter(s -> s.esDe(jugador.getUUID())).findFirst()
+                .orElse(nombrado ? cerca.get(0) : null);
+        if (compa != null) compa.cerebro.responder(config, jugador, texto);
     }
 
     static void elegirSkin(ServerPlayer jugador, Superviviente compa) {

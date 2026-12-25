@@ -68,6 +68,10 @@ public class Asiento extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (level().getEntity(tren()) instanceof Vagon vagon) {
+            vagon.registrar(this);
+            colocar(vagon);
+        }
         // Si su tren ya no existe, desaparece.
         if (!level().isClientSide() && tickCount > 5 && !(level().getEntity(tren()) instanceof Vagon)) discard();
     }

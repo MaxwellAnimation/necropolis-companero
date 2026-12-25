@@ -1,6 +1,9 @@
 package com.necropolis.companero;
 
 import java.util.EnumSet;
+import java.util.List;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -42,6 +45,8 @@ public class Superviviente extends PathfinderMob {
             SynchedEntityData.defineId(Superviviente.class, EntityDataSerializers.INT);
     private UUID dueno;
     private boolean quieto;
+    final Cerebro cerebro = new Cerebro(this);
+    private int ultimoCombate;
     final SimpleContainer mochila = new SimpleContainer(36);
     BlockPos destino;
     boolean colocando;
@@ -66,6 +71,10 @@ public class Superviviente extends PathfinderMob {
 
     public boolean esDe(UUID id) {
         return id.equals(dueno);
+    }
+
+    boolean estaQuieto() {
+        return quieto;
     }
 
     public void setQuieto(boolean valor) {
@@ -160,10 +169,31 @@ public class Superviviente extends PathfinderMob {
         if (!(level() instanceof ServerLevel mundo) || !isAlive()) return;
         if (pausaRecoger > 0) pausaRecoger--;
         else if (tickCount % 10 == 0) recoger(mundo);
-        if (tickCount % 40 == 0) {
+        if (tickCount % 20 == 0) {
             equiparse();
             comer();
         }
+        if (getTarget() != null || hurtTime > 0) ultimoCombate = tickCount;
+        // Sin peligro cerca se recupera poco a poco.
+        else if (tickCount - ultimoCombate > 100 && tickCount % 40 == 0) heal(1.0f);
+        // No pelea hasta morir: si está mal o rodeado, suelta la pelea.
+        if (enPeligro()) setTarget(null);
+        cerebro.pensar(mundo);
+    }
+
+    boolean enPeligro() {
+        return getHealth() < 9.0f || (getHealth() < 15.0f && enemigos(6.0).size() >= 4);
+    }
+
+    List<Monster> enemigos(double radio) {
+        return level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(radio, 4.0, radio), Monster::isAlive);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel mundo, DamageSource fuente, float dano) {
+        boolean herido = super.hurtServer(mundo, fuente, dano);
+        if (herido && getHealth() < 9.0f) cerebro.suceso("Estás muy herido y te retiras de la pelea.");
+        return herido;
     }
 
     private void recoger(ServerLevel mundo) {
@@ -175,22 +205,60 @@ public class Superviviente extends PathfinderMob {
         }
     }
 
+    /** Se pone lo mejor que lleve y guarda lo que reemplaza. */
     private void equiparse() {
         for (int i = 0; i < mochila.getContainerSize(); i++) {
             ItemStack pila = mochila.getItem(i);
             if (pila.isEmpty()) continue;
             Equippable equipo = pila.get(DataComponents.EQUIPPABLE);
-            EquipmentSlot hueco = null;
-            if (equipo != null) hueco = equipo.slot();
-            else if (pila.is(ItemTags.SWORDS) || pila.is(ItemTags.AXES)) hueco = EquipmentSlot.MAINHAND;
-            if (hueco != null && getItemBySlot(hueco).isEmpty()) {
-                setItemSlot(hueco, mochila.removeItemNoUpdate(i));
-            }
+            EquipmentSlot hueco = equipo != null ? equipo.slot() : arma(pila) > 0 ? EquipmentSlot.MAINHAND : null;
+            if (hueco == null) continue;
+            ItemStack puesto = getItemBySlot(hueco);
+            boolean mejor = puesto.isEmpty()
+                    || (hueco == EquipmentSlot.MAINHAND ? arma(pila) > arma(puesto) : proteccion(pila) > proteccion(puesto));
+            if (!mejor) continue;
+            ItemStack nuevo = mochila.removeItemNoUpdate(i);
+            mochila.setItem(i, puesto.copy());
+            setItemSlot(hueco, nuevo);
         }
     }
 
+    private static int arma(ItemStack pila) {
+        String id = pila.getItem().toString();
+        if (!pila.is(ItemTags.SWORDS) && !pila.is(ItemTags.AXES)) return 0;
+        return material(id) + (pila.is(ItemTags.SWORDS) ? 1 : 0);
+    }
+
+    private static int proteccion(ItemStack pila) {
+        return material(pila.getItem().toString());
+    }
+
+    private static int material(String id) {
+        if (id.contains("netherite")) return 12;
+        if (id.contains("diamond")) return 10;
+        if (id.contains("iron")) return 8;
+        if (id.contains("chainmail") || id.contains("copper")) return 6;
+        if (id.contains("stone") || id.contains("golden")) return 4;
+        return 2;
+    }
+
+    /** Saca lo que haya en un cofre cercano. */
+    boolean saquear(BlockPos pos) {
+        if (!(level().getBlockEntity(pos) instanceof RandomizableContainerBlockEntity cofre)) return false;
+        cofre.unpackLootTable(null);
+        boolean algo = false;
+        for (int i = 0; i < cofre.getContainerSize(); i++) {
+            ItemStack pila = cofre.getItem(i);
+            if (pila.isEmpty()) continue;
+            ItemStack sobra = mochila.addItem(pila.copy());
+            algo |= sobra.getCount() < pila.getCount();
+            cofre.setItem(i, sobra);
+        }
+        return algo;
+    }
+
     private void comer() {
-        if (getHealth() > getMaxHealth() - 6) return;
+        if (getHealth() > getMaxHealth() - 5) return;
         for (int i = 0; i < mochila.getContainerSize(); i++) {
             ItemStack pila = mochila.getItem(i);
             if (pila.has(DataComponents.FOOD)) {
@@ -218,7 +286,7 @@ public class Superviviente extends PathfinderMob {
         super.die(causa);
     }
 
-    private Player buscarDueno() {
+    Player buscarDueno() {
         Player cercano = level().getNearestPlayer(this, 64.0);
         if (dueno == null) return cercano;
         Player jugador = level().getPlayerByUUID(dueno);
@@ -229,11 +297,15 @@ public class Superviviente extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
+        goalSelector.addGoal(2, new Huir(this));
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
         goalSelector.addGoal(3, new Tareas(this));
         goalSelector.addGoal(4, new Seguir());
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
+                (enemigo, mundo) -> !enPeligro() && enemigo.distanceToSqr(this) < 100.0));
+        goalSelector.addGoal(5, new Explorar(this));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
     }
 
@@ -248,7 +320,7 @@ public class Superviviente extends PathfinderMob {
         @Override
         public boolean canUse() {
             objetivo = buscarDueno();
-            return !quieto && objetivo != null && distanceToSqr(objetivo) > 12.0;
+            return !quieto && objetivo != null && distanceToSqr(objetivo) > 40.0;
         }
 
         @Override
