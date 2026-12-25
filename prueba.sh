@@ -92,3 +92,14 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   for c in "600 0" "900 0" "1200 0" "600 600" "-900 600" "1500 -600" "-1500 -900"; do set -- $c; ax=$(( ($1/64)*64 )); az=$(( ($2/64)*64 )); echo "forceload add $ax $az $((ax+63)) $((az+63))"; sleep 6; echo "function necropolis:mundo/celda {x:$ax,z:$az}"; sleep 3; done
   echo stop ) | timeout 500 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'Zona |ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
+python3 - <<'P'
+import zipfile
+z=zipfile.ZipFile('/home/runner/.gradle/caches/fabric-loom/26.3/minecraft-merged.jar')
+n=0
+for f in z.namelist():
+    if f.startswith('data/minecraft/loot_table/') and f.endswith('.json'):
+        t=z.read(f).decode()
+        if 'random_chance' in t:
+            i=t.index('random_chance'); print('VAN',f,' '.join(t[max(0,i-500):i+150].split())); n+=1
+    if n>2: break
+P
