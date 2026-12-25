@@ -139,7 +139,7 @@ final class Edificios {
         caja(14, 1, 5, 16, 1, 5, Blocks.AIR);
         caja(12, 1, 15, 12, 2, 15, Blocks.OAK_FENCE);
         p(12, 3, 15, Blocks.HAY_BLOCK);
-        p(12, 4, 15, Blocks.CARVED_PUMPKIN);
+        p(12, 4, 15, Blocks.PUMPKIN);
     }
 
     private static void granero() {
