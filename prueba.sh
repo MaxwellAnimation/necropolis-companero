@@ -17,9 +17,6 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute if entity @e[tag=nz_lamp]"; sleep 2
   for i in $(seq 1 12); do echo "loot spawn 280 80 20 loot necropolis:botin"; sleep 1; done
   echo "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:written_book\"}}] run data get entity @s Item"; sleep 3
-  for i in 1 2 3 4 5 6; do echo "loot spawn 280 80 20 loot necropolis:botin"; sleep 1; done
-  echo "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:nether_star\"}}]"; sleep 2
-  echo "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:dragon_egg\"}}]"; sleep 2
   echo "forceload add 512 -16 591 79"; sleep 10
   echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
   echo "data get storage necropolis:mem"; sleep 2
@@ -94,4 +91,4 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   sleep 15; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
   for c in "600 0" "900 0" "1200 0" "600 600" "-900 600" "1500 -600" "-1500 -900"; do set -- $c; ax=$(( ($1/64)*64 )); az=$(( ($2/64)*64 )); echo "forceload add $ax $az $((ax+63)) $((az+63))"; sleep 6; echo "function necropolis:mundo/celda {x:$ax,z:$az}"; sleep 3; done
   echo stop ) | timeout 800 gradle runServer --console=plain > servidor.log 2>&1 || true
-grep -nE 'Zona |ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
+grep -nE 'Zona |ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -600; echo RESUMEN; grep -E "Zona |ERROR|Exception|Can.t keep up|Stopping server|crash" servidor.log | cut -c1-300 | tail -40

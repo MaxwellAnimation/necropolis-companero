@@ -19,7 +19,7 @@ final class Armas {
         LootTableEvents.MODIFY.register((clave, tabla, origen, registros) -> {
             if (!COFRES.contains(clave.identifier().toString())) return;
             var contexto = registros.createSerializationContext(JsonOps.INSTANCE);
-            for (String json : new String[]{ grupo(1.0, 2, 2, "minecraft", "nether_star:1"), grupo(0.0, 1, 1, "minecraft", "dragon_egg:1"),
+            for (String json : new String[]{
                     // Munición: en 6 de cada 10 cofres.
                     grupo(0.6, 12, 30, "jeg", "pistol_ammo:6", "rifle_ammo:4", "shotgun_shell:4", "handmade_shell:3", "small_shell:2"),
                     // Cargadores y apoyo: 3 de cada 10.
