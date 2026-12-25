@@ -94,14 +94,20 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo stop ) | timeout 400 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -150
 python3 - <<'P'
-import zipfile,glob,os
-for j in glob.glob(os.path.expanduser('~/.gradle/caches/**/*.jar'),recursive=True)+glob.glob('.gradle/**/*.jar',recursive=True):
-    z=zipfile.ZipFile(j); hits=0; seen=set()
+import zipfile,glob,os,io
+def abrir(z,d=0):
+    seen=set()
     for n in z.namelist():
         if n.startswith('data/minecraft/loot_table/') and n.endswith('.json'):
             t=z.read(n).decode()
-            for k in ('set_components','set_name','set_potion','set_damage'):
+            for k in ('set_components','set_name','set_potion','set_damage','enchant_randomly'):
                 if k in t and k not in seen:
-                    seen.add(k); i=t.index(k); print('VAN',n,k,' '.join(t[max(0,i-300):i+200].split()))
-    if seen: break
+                    seen.add(k); i=t.index(k); print('VAN',n,k,' '.join(t[max(0,i-200):i+200].split()))
+        elif d<1 and n.endswith('.jar') and 'server' in n:
+            if abrir(zipfile.ZipFile(io.BytesIO(z.read(n))),1): return True
+    return bool(seen)
+js=glob.glob(os.path.expanduser('~/.gradle/caches/fabric-loom/**/*.jar'),recursive=True)+glob.glob('.gradle/**/*.jar',recursive=True)
+print('VAN jars',len(js),js[:8])
+for j in js:
+    if abrir(zipfile.ZipFile(j)): break
 P
