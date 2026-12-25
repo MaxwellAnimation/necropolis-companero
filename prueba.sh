@@ -89,6 +89,6 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute positioned 530 64 20 run function necropolis:invocar/velocista"; sleep 1
   echo "execute positioned 530 64 20 run function necropolis:invocar/verdugo"; sleep 1
   sleep 15; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 2
-  for c in "600 0" "900 0" "1200 0" "600 600" "-900 600" "1500 -600" "-1500 -900"; do set -- $c; ax=$(( ($1/64)*64 )); az=$(( ($2/64)*64 )); echo "forceload add $ax $az $((ax+63)) $((az+63))"; sleep 6; echo "function necropolis:mundo/celda {x:$ax,z:$az}"; sleep 3; done
-  echo stop ) | timeout 800 gradle runServer --console=plain > servidor.log 2>&1 || true
+  for c in "600 0" "900 0" "1200 0" "600 600" "-900 600" "1500 -600" "-1500 -900" "2100 300" "300 1500" "-2100 -300" "3000 3000" "-3000 1200"; do set -- $c; ax=$(( ($1/64)*64 )); az=$(( ($2/64)*64 )); echo "forceload add $((ax-32)) $((az-32)) $((ax+95)) $((az+95))"; sleep 12; echo "function necropolis:mundo/celda {x:$ax,z:$az}"; sleep 3; done
+  echo stop ) | timeout 900 gradle runServer --console=plain > servidor.log 2>&1 || true
 grep -nE 'Zona |ERROR|WARN|Exception|Failed|Unknown|Test (passed|failed)|has the following|Done \(|Incorrect|Expected' servidor.log | cut -c1-600 | head -600; echo RESUMEN; grep -E "Zona |ERROR|Exception|Can.t keep up|Stopping server|crash" servidor.log | cut -c1-300 | tail -40
