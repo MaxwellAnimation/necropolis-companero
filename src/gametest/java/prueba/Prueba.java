@@ -18,6 +18,8 @@ public class Prueba implements FabricClientGameTest {
             juego.waitTicks(100);
             s.runCommand("gamemode creative @a");
             juego.waitTicks(200);
+            juego.tryClickScreenButton("gui.jeg.magazine_mode.confirm");
+            juego.waitTicks(10);
             medir(juego, s, "AL APARECER");
             System.out.println("PRUEBA INVENTARIO " + juego.computeOnClient(c -> {
                 String texto = "";
@@ -43,9 +45,13 @@ public class Prueba implements FabricClientGameTest {
                 aqui(s, "execute as @e[type=necropolis_companero:superviviente,limit=1] run data get entity @s Pos");
             }
             aqui(s, "tp @s 30 64 19 90 10");
-            aqui(s, "summon necropolis_companero:superviviente 27 64 19 {Rotation:[-90f,0f]}");
+            aqui(s, "summon necropolis_companero:superviviente 27 64 19 {Rotation:[-90f,0f],equipment:{head:{id:\"minecraft:iron_helmet\"},chest:{id:\"minecraft:iron_chestplate\"}}}");
             juego.waitTicks(12);
             juego.takeScreenshot("saludo");
+            juego.waitTicks(170);
+            juego.takeScreenshot("gesto_1");
+            juego.waitTicks(100);
+            juego.takeScreenshot("gesto_2");
             // subir al tren: de pie mientras avanza, y sentado
             aqui(s, "execute as @e[type=ciudad_infinita:vagon,sort=nearest,limit=1] at @s run tp @p ~2 ~1.1 ~ -90 10");
             for (int i = 0; i < 6; i++) {
