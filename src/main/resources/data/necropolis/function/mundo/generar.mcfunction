@@ -1,23 +1,19 @@
 $nz_zona $(x) $(z)
 $data modify storage necropolis:mem c."$(x)_$(z)" set value 1b
-function necropolis:subsuelo/tuneles
-execute store result score #s nz_var run random value 1..8
-execute if score #s nz_var matches 1 run function necropolis:subsuelo/bunker
-execute if score #s nz_var matches 2 run function necropolis:subsuelo/cloaca
-execute if score #s nz_var matches 3 run function necropolis:subsuelo/morgue
-execute if score #s nz_var matches 4 run function necropolis:subsuelo/colmena
-execute if score #s nz_var matches 5 run function necropolis:subsuelo/armeria
-execute if score #s nz_var matches 6 run function necropolis:subsuelo/cripta
-execute if score #s nz_var matches 7 run function necropolis:subsuelo/refugio
-execute if score #s nz_var matches 8 run function necropolis:subsuelo/huevos
-function necropolis:tren/via_metro
-function necropolis:tren/via_superficie
 $scoreboard players set #est nz_var $(x)
 scoreboard players operation #est nz_var %= #384 nz_var
+execute unless score #est nz_var matches 0 run function necropolis:subsuelo/tuneles
+execute store result score #s nz_var run random value 1..8
+execute unless score #est nz_var matches 0 if score #s nz_var matches 1 run function necropolis:subsuelo/bunker
+execute unless score #est nz_var matches 0 if score #s nz_var matches 2 run function necropolis:subsuelo/cloaca
+execute unless score #est nz_var matches 0 if score #s nz_var matches 3 run function necropolis:subsuelo/morgue
+execute unless score #est nz_var matches 0 if score #s nz_var matches 4 run function necropolis:subsuelo/colmena
+execute unless score #est nz_var matches 0 if score #s nz_var matches 5 run function necropolis:subsuelo/armeria
+execute unless score #est nz_var matches 0 if score #s nz_var matches 6 run function necropolis:subsuelo/cripta
+execute unless score #est nz_var matches 0 if score #s nz_var matches 7 run function necropolis:subsuelo/refugio
+execute unless score #est nz_var matches 0 if score #s nz_var matches 8 run function necropolis:subsuelo/huevos
 $scoreboard players set #gx nz_var $(x)
 scoreboard players operation #gx nz_var %= #384 nz_var
-execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_metro
-execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_superficie
 $scoreboard players set #gx nz_var $(x)
 scoreboard players operation #gx nz_var %= #768 nz_var
 execute store result score #l nz_var run random value 1..30

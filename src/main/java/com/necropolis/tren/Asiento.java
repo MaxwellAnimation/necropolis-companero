@@ -88,6 +88,7 @@ public class Asiento extends Entity {
         return InteractionResult.SUCCESS;
     }
 
+    @Override public boolean shouldBeSaved() { return false; }
     @Override protected InterpolationHandler createInterpolationHandler() { return Fijo.UNICO; }
     @Override public boolean isPickable() { return true; }
     @Override public boolean hurtServer(ServerLevel mundo, DamageSource fuente, float dano) { return false; }

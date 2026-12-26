@@ -39,7 +39,7 @@ public class Vagon extends Entity {
     public static final List<Vagon> ACTIVOS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private final List<Asiento> asientos = new ArrayList<>();
-    private int espera, sentido = 1;
+    private int espera, sentido = 1, atascado;
     private double recorrido, vel;
     private boolean activado = true, iniciado;
 
@@ -57,6 +57,24 @@ public class Vagon extends Entity {
         datos.define(PUERTAS, false);
         datos.define(INTERIOR, 0);
         datos.define(PUNTA, false);
+    }
+
+    /** Los trenes los pone el despachador: no se guardan, así nunca quedan trenes fantasma. */
+    @Override public boolean shouldBeSaved() { return false; }
+
+    int sentido() { return sentido; }
+    int atascado() { return atascado; }
+
+    void preparar(double recorrido, double vel) {
+        this.recorrido = recorrido;
+        this.vel = vel;
+    }
+
+    void retirar() {
+        for (Entity pieza : List.copyOf(getPassengers())) pieza.discard();
+        for (Asiento asiento : List.copyOf(asientos)) asiento.discard();
+        discard();
+        ACTIVOS.removeIf(v -> v == this);
     }
 
     @Override protected InterpolationHandler createInterpolationHandler() { return Fijo.UNICO; }
@@ -119,8 +137,11 @@ public class Vagon extends Entity {
             activado = Config.leer().trenes;
             crearAsientos(mundo);
         }
-        boolean libre = mundo.hasChunkAt(BlockPos.containing(getX() + 22, getY(), getZ()))
-                && mundo.hasChunkAt(BlockPos.containing(getX() - 22, getY(), getZ()));
+        BlockPos frente = BlockPos.containing(getX() + 20 * sentido, getY(), getZ() - 1);
+        // Nunca avanza si delante no hay riel.
+        boolean libre = mundo.hasChunkAt(frente) && mundo.getBlockState(frente).is(net.minecraft.tags.BlockTags.RAILS)
+                && mundo.hasChunkAt(BlockPos.containing(getX() - 20 * sentido, getY(), getZ()));
+        atascado = libre ? 0 : atascado + 1;
         double paso = 0;
         if (vel == 0 && espera < 160) {
             if (espera == 1) Trenes.comando(mundo, "execute as " + getStringUUID() + " at @s run function necropolis:tren/parada");
