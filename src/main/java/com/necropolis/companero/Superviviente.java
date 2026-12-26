@@ -31,6 +31,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -55,13 +56,15 @@ public class Superviviente extends PathfinderMob {
         super(tipo, mundo);
         setPersistenceRequired();
         if (getNavigation() instanceof GroundPathNavigation camino) camino.setCanOpenDoors(true);
+        getNavigation().setMaxVisitedNodesMultiplier(4.0f);
     }
 
     public static AttributeSupplier.Builder atributos() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.FOLLOW_RANGE, 48.0)
+                .add(Attributes.FOLLOW_RANGE, 96.0)
+                .add(Attributes.STEP_HEIGHT, 1.0)
                 .add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
@@ -178,7 +181,45 @@ public class Superviviente extends PathfinderMob {
         else if (tickCount - ultimoCombate > 100 && tickCount % 40 == 0) heal(1.0f);
         // No pelea hasta morir: si está mal o rodeado, suelta la pelea.
         if (enPeligro()) setTarget(null);
+        moverseComoJugador(mundo);
         cerebro.pensar(mundo);
+    }
+
+    private int golpe, atascado;
+
+    /** Cosas que hace a la vez que camina: golpear, mirar, agacharse y saltar. */
+    private void moverseComoJugador(ServerLevel mundo) {
+        List<Monster> cerca = enemigos(8.0);
+        Monster peor = null;
+        for (Monster m : cerca) if (peor == null || m.distanceToSqr(this) < peor.distanceToSqr(this)) peor = m;
+        if (golpe > 0) golpe--;
+        if (peor != null) {
+            getLookControl().setLookAt(peor, 40.0f, 40.0f);
+            if (golpe == 0 && distanceToSqr(peor) < 7.0 && hasLineOfSight(peor)) {
+                golpe = 14;
+                swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                doHurtTarget(mundo, peor);
+            }
+        }
+        Player jugador = buscarDueno();
+        boolean agachado = jugador != null && jugador.isShiftKeyDown() && distanceToSqr(jugador) < 64.0;
+        setPose(agachado ? Pose.CROUCHING : Pose.STANDING);
+        boolean avanzando = !getNavigation().isDone();
+        if (onGround() && avanzando && (horizontalCollision || (isSprinting() && tickCount % 16 == 0))) getJumpControl().jump();
+
+        // Si de verdad no encuentra camino (escaleras largas, huecos), aparece junto al jugador.
+        if (jugador == null || quieto || getTarget() != null || distanceToSqr(jugador) < 100.0) {
+            atascado = 0;
+            return;
+        }
+        var ruta = getNavigation().getPath();
+        if (ruta == null || !ruta.canReach() || getDeltaMovement().horizontalDistanceSqr() < 0.001) atascado++;
+        else atascado = Math.max(0, atascado - 2);
+        if (atascado > 100 && jugador.onGround()) {
+            atascado = 0;
+            getNavigation().stop();
+            teleportTo(jugador.getX(), jugador.getY(), jugador.getZ());
+        }
     }
 
     boolean enPeligro() {
