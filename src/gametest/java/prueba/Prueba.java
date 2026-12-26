@@ -78,7 +78,12 @@ public class Prueba implements FabricClientGameTest {
             for (int x : new int[]{0, 384, 700, 1100, 1550, -384, -900}) {
                 aqui(s, "tp @s " + x + " 80 9");
                 juego.waitTicks(200);
-                System.out.println("PRUEBA SERVIDOR en x=" + x + " " + vias(s, x));
+                String resultado = vias(s, x);
+                System.out.println("PRUEBA SERVIDOR en x=" + x + " " + resultado);
+                if (resultado.contains("desde=")) {
+                    juego.waitTicks(200);
+                    System.out.println("PRUEBA SERVIDOR en x=" + x + " 10 s despues " + vias(s, x));
+                }
                 if (x == 0 || x == 384) System.out.println("PRUEBA ESTACION x=" + x + " " + estacion(s, x));
             }
             // Dos trenes puestos a propósito uno encima del otro: deben separarse solos.
@@ -135,7 +140,10 @@ public class Prueba implements FabricClientGameTest {
                 }
             }
             for (int x = base - 30; x <= base + 90; x++) {
-                for (int y = 40; y <= 42; y++) if (!mundo.getBlockState(new BlockPos(x, y, 34)).isAir()) tunel++;
+                for (int y = 40; y <= 42; y++) {
+                    var bloque = mundo.getBlockState(new BlockPos(x, y, 34));
+                    if (!bloque.isAir() && tunel++ < 3) System.out.println("PRUEBA TUNEL bloque en " + x + " " + y + " 34: " + bloque.getBlock());
+                }
             }
             return "anden_sin_piso=" + sinPiso + " anden_tapado=" + tapado + " peldanos_rotos=" + peldanos
                     + " escalera_tapada=" + paso + " tunel_tapado=" + tunel;
