@@ -13,9 +13,8 @@ final class Inicio {
     static void registrar() {
         ServerPlayConnectionEvents.JOIN.register((manejador, emisor, servidor) -> {
             ServerPlayer jugador = manejador.getPlayer();
-            if (jugador.getTags().contains("nz_arma_inicial")) return;
             if (BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jeg", "combat_pistol")).isEmpty()) return;
-            jugador.addTag("nz_arma_inicial");
+            if (!jugador.addTag("nz_arma_inicial")) return;
             String yo = jugador.getStringUUID();
             var comandos = servidor.getCommands();
             var fuente = servidor.createCommandSourceStack().withSuppressedOutput();
