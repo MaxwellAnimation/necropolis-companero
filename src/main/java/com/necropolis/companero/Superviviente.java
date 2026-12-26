@@ -199,6 +199,7 @@ public class Superviviente extends PathfinderMob {
     private void recoger(ServerLevel mundo) {
         for (ItemEntity objeto : mundo.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(2.0, 1.0, 2.0))) {
             if (!objeto.isAlive() || objeto.hasPickUpDelay()) continue;
+            swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             ItemStack sobra = mochila.addItem(objeto.getItem().copy());
             if (sobra.isEmpty()) objeto.discard();
             else objeto.setItem(sobra);

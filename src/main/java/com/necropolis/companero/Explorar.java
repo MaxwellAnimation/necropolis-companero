@@ -14,7 +14,7 @@ class Explorar extends Goal {
     private final Superviviente compa;
     private final Set<BlockPos> revisados = new HashSet<>();
     private BlockPos cofre;
-    private int paciencia, descanso = 60;
+    private int paciencia, descanso = 60, mirando;
 
     Explorar(Superviviente compa) {
         this.compa = compa;
@@ -54,6 +54,11 @@ class Explorar extends Goal {
         if (cofre == null) return;
         compa.getLookControl().setLookAt(cofre.getX() + 0.5, cofre.getY() + 0.5, cofre.getZ() + 0.5);
         if (cofre.distSqr(compa.blockPosition()) <= 6.0) {
+            compa.setShiftKeyDown(true);
+            if (paciencia % 10 == 0) compa.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            if (++mirando < 20) return;
+            mirando = 0;
+            compa.setShiftKeyDown(false);
             revisados.add(cofre);
             if (compa.saquear(cofre)) compa.cerebro.suceso("Acabas de sacar cosas de un cofre: " + compa.inventario());
             cofre = null;
@@ -64,6 +69,7 @@ class Explorar extends Goal {
 
     @Override
     public void stop() {
+        compa.setShiftKeyDown(false);
         if (cofre != null) revisados.add(cofre);
         cofre = null;
     }

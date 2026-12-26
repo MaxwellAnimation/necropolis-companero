@@ -19,6 +19,9 @@ printf 'level-type=ciudad_infinita\\:ciudad\nonline-mode=false\nfunction-permiss
   echo "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:written_book\"}}] run data get entity @s Item"; sleep 3
   echo "execute at @e[type=ciudad_infinita:vagon] run summon minecraft:armor_stand ~2 ~1.5 ~ {Tags:[\"nz_dentro\"]}"; sleep 12
   echo "execute as @e[tag=nz_dentro] run data get entity @s Pos"; echo "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos"; sleep 3
+  echo "kill @e[type=ciudad_infinita:vagon]"; sleep 2
+  echo "nz_reponer 768 0"; sleep 5
+  echo "execute store result score #nv nz_var if entity @e[type=ciudad_infinita:vagon]"; echo "scoreboard players get #nv nz_var"; sleep 2
   echo "forceload add 512 -16 591 79"; sleep 10
   echo "function necropolis:mundo/celda {x:512,z:0}"; sleep 5
   echo "data get storage necropolis:mem"; sleep 2

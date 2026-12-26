@@ -35,6 +35,14 @@ public class Trenes implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Lineas::vigilar);
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((despacho, acceso, entorno) -> despacho.register(
+                net.minecraft.commands.Commands.literal("nz_reponer").then(net.minecraft.commands.Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                        .then(net.minecraft.commands.Commands.argument("z", com.mojang.brigadier.arguments.IntegerArgumentType.integer()).executes(c -> {
+                            int x = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "x"), z = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "z");
+                            var mundo = c.getSource().getServer().overworld();
+                            return (Lineas.reponer(mundo, null, x, z, true) ? 1 : 0) + (Lineas.reponer(mundo, null, x, z, false) ? 1 : 0);
+                        })))));
         // Linterna: clic derecho enciende o apaga.
         UseItemCallback.EVENT.register((jugador, mundo, mano) -> {
             CustomData datos = jugador.getItemInHand(mano).get(DataComponents.CUSTOM_DATA);

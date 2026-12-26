@@ -20,8 +20,6 @@ execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_metr
 execute if score #gx nz_var matches 0 run function necropolis:tren/estacion_superficie
 $scoreboard players set #gx nz_var $(x)
 scoreboard players operation #gx nz_var %= #768 nz_var
-execute if score #gx nz_var matches 0 positioned ~24 ~-38 ~12 run function necropolis:tren/crear_metro
-execute if score #gx nz_var matches 0 positioned ~48 ~1 ~ run function necropolis:tren/crear_superficie
 execute store result score #l nz_var run random value 1..30
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 1 positioned ~16 ~ ~16 run function necropolis:lugar/hospital
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 2 positioned ~16 ~ ~16 run function necropolis:lugar/comisaria
