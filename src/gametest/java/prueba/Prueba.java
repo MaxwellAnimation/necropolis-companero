@@ -17,35 +17,42 @@ public class Prueba implements FabricClientGameTest {
             var s = mundo.getServer();
             juego.waitTicks(100);
             s.runCommand("gamemode creative @a");
-            s.runCommand("gamemode spectator @a");
-            s.runCommand("tp @a 200 90 32");
-            juego.waitTicks(400);
-            medir(juego, s, "LEJOS");
-            s.runCommand("tp @a 24 29 15.5 180 20");
+            aqui(s, "tp @s 100 80 32");
+            juego.waitTicks(300);
+            medir(juego, s, "TRAS GENERAR");
+            aqui(s, "tp @s 24 64 24 180 10");
+            juego.waitTicks(100);
+            medir(juego, s, "ENTRADA");
+            juego.takeScreenshot("entrada");
+            aqui(s, "tp @s 48 66 14 150 15");
+            juego.waitTicks(80);
+            juego.takeScreenshot("superficie");
+            aqui(s, "tp @s 24 27 15.5 150 10");
             juego.waitTicks(100);
             medir(juego, s, "ANDEN");
             juego.takeScreenshot("anden");
-            s.runCommand("tp @a 48 70 14 180 20");
-            juego.waitTicks(100);
-            medir(juego, s, "CALLE");
-            juego.takeScreenshot("calle");
-            // compañero arriba, jugador abajo: debe bajar la escalera
-            s.runCommand("gamemode creative @a");
-            s.runCommand("tp @a 24 27 15.5");
-            s.runCommand("summon necropolis_companero:superviviente 19 64 20");
-            for (int i = 0; i < 6; i++) {
+            // compañero arriba, jugador abajo: debe llegar
+            aqui(s, "summon necropolis_companero:superviviente 19 64 20");
+            for (int i = 0; i < 5; i++) {
                 juego.waitTicks(60);
-                s.runCommand("execute as @e[type=necropolis_companero:superviviente] run data get entity @s Pos");
+                aqui(s, "execute as @e[type=necropolis_companero:superviviente,limit=1] run data get entity @s Pos");
             }
             juego.takeScreenshot("companero");
         }
     }
 
+    private void aqui(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String orden) {
+        s.runCommand("execute as @p at @s run " + orden);
+    }
+
     private void medir(ClientGameTestContext juego, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String momento) {
         System.out.println("PRUEBA " + momento);
-        s.runCommand("execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos");
-        s.runCommand("execute if block 24 25 11 minecraft:rail");
-        s.runCommand("execute if block 48 64 -1 minecraft:rail");
+        aqui(s, "execute if block 0 -63 0 minecraft:bedrock");
+        aqui(s, "execute if block 8 -63 8 minecraft:stone");
+        aqui(s, "data get storage necropolis:mem c");
+        aqui(s, "execute as @e[type=ciudad_infinita:vagon] run data get entity @s Pos");
+        aqui(s, "execute if block 24 25 11 minecraft:rail");
+        aqui(s, "execute if block 48 64 -1 minecraft:rail");
         juego.waitTicks(5);
         System.out.println("PRUEBA " + momento + " " + juego.computeOnClient(c -> {
             int vagones = 0, piezas = 0;
