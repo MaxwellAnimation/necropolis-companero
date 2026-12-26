@@ -22,7 +22,7 @@ public class Mundo implements ModInitializer {
     private static int zona(CommandSourceStack fuente, int x, int z) {
         Paisaje.Zona zona = Paisaje.zona(fuente.getServer().overworld().getSeed(), x, z);
         var comandos = fuente.getServer().getCommands();
-        var servidor = fuente.getServer().createCommandSourceStack().withSuppressedOutput();
+        var servidor = fuente.withSuppressedOutput();
         comandos.performPrefixedCommand(servidor, "scoreboard players set #zona nz_var " + zona.ordinal());
         for (int y = 56; y < 112; y += 8) {
             comandos.performPrefixedCommand(servidor, "fillbiome " + x + " " + y + " " + z + " " + (x + 63) + " " + (y + 7) + " " + (z + 63) + " minecraft:" + zona.bioma);

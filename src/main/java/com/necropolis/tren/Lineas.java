@@ -35,7 +35,8 @@ public final class Lineas {
         BlockPos riel = new BlockPos(centro, y, metro ? z0 + 11 : z0 - 1);
         if (!mundo.hasChunkAt(riel) || !mundo.hasChunkAt(riel.offset(-22, 0, 0)) || !mundo.hasChunkAt(riel.offset(22, 0, 0))) return false;
         if (!mundo.getBlockState(riel).is(BlockTags.RAILS)) return false;
-        if (jugador != null && jugador.distanceToSqr(centro, y, z) < 900) return false;
+        // Nunca encima del jugador.
+        if (jugador != null && Math.abs(jugador.getX() - centro) < 20 && Math.abs(jugador.getZ() - z) < 3 && Math.abs(jugador.getY() - y) < 5) return false;
         AABB zona = new AABB(centro - SEPARACION, y - 3, z - 1.5, centro + SEPARACION, y + 4, z + 2.5);
         if (!mundo.getEntitiesOfClass(Vagon.class, zona).isEmpty()) return false;
         String posicion = "execute in " + mundo.dimension().identifier() + " positioned " + x0 + " 63 " + z0 + " positioned ";

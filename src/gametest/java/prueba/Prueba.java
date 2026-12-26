@@ -17,28 +17,49 @@ public class Prueba implements FabricClientGameTest {
             var s = mundo.getServer();
             juego.waitTicks(100);
             s.runCommand("gamemode creative @a");
-            aqui(s, "tp @s 100 80 32");
-            juego.waitTicks(300);
-            medir(juego, s, "TRAS GENERAR");
-            aqui(s, "tp @s 24 64 24 180 10");
+            juego.waitTicks(200);
+            medir(juego, s, "AL APARECER");
+            aqui(s, "tp @s 14 64 27 -135 15");
             juego.waitTicks(100);
-            medir(juego, s, "ENTRADA");
             juego.takeScreenshot("entrada");
-            aqui(s, "tp @s 48 66 14 150 15");
-            juego.waitTicks(80);
-            juego.takeScreenshot("superficie");
-            aqui(s, "tp @s 24 27 15.5 150 10");
-            juego.waitTicks(100);
-            medir(juego, s, "ANDEN");
-            juego.takeScreenshot("anden");
-            // compañero arriba, jugador abajo: debe llegar
-            aqui(s, "summon necropolis_companero:superviviente 19 64 20");
-            for (int i = 0; i < 5; i++) {
-                juego.waitTicks(60);
+            aqui(s, "tp @s 62 66 9 130 20");
+            juego.waitTicks(60);
+            juego.takeScreenshot("tren_calle");
+            // compañero arriba, jugador en el andén: debe bajar
+            aqui(s, "tp @s 8 26 15.5 -110 5");
+            juego.waitTicks(60);
+            juego.takeScreenshot("tren_metro");
+            aqui(s, "summon necropolis_companero:superviviente 19 64 19");
+            for (int i = 0; i < 8; i++) {
+                juego.waitTicks(40);
                 aqui(s, "execute as @e[type=necropolis_companero:superviviente,limit=1] run data get entity @s Pos");
             }
-            juego.takeScreenshot("companero");
+            // subir al tren: de pie mientras avanza, y sentado
+            aqui(s, "execute as @e[type=ciudad_infinita:vagon,sort=nearest,limit=1] at @s run tp @p ~2 ~1.1 ~ -90 10");
+            for (int i = 0; i < 6; i++) {
+                juego.waitTicks(50);
+                relativo(juego, "DE PIE " + i);
+            }
+            juego.takeScreenshot("de_pie");
+            aqui(s, "ride @s mount @e[type=ciudad_infinita:asiento,limit=1,sort=nearest]");
+            for (int i = 0; i < 5; i++) {
+                juego.waitTicks(60);
+                relativo(juego, "SENTADO " + i);
+            }
+            juego.takeScreenshot("sentado");
         }
+    }
+
+    private void relativo(ClientGameTestContext juego, String momento) {
+        System.out.println("PRUEBA " + momento + " " + juego.computeOnClient(c -> {
+            String texto = "sentado=" + c.player.isPassenger() + " jugador=" + c.player.position();
+            for (var e : c.level.entitiesForRendering()) {
+                if (e.getType().toString().contains("vagon") && Math.abs(e.getX() - c.player.getX()) < 40 && Math.abs(e.getY() - c.player.getY()) < 6) {
+                    texto += " respecto_al_tren=" + c.player.position().subtract(e.position()) + " tren_x=" + e.getX();
+                }
+            }
+            return texto;
+        }));
     }
 
     private void aqui(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String orden) {
