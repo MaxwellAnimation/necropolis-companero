@@ -33,7 +33,7 @@ class Explorar extends Goal {
 
     private BlockPos buscarCofre() {
         BlockPos yo = compa.blockPosition();
-        for (BlockPos pos : BlockPos.withinManhattan(yo, 9, 3, 9)) {
+        for (BlockPos pos : BlockPos.betweenClosed(yo.offset(-9, -3, -9), yo.offset(9, 3, 9))) {
             if (!revisados.contains(pos) && compa.level().getBlockEntity(pos) instanceof RandomizableContainerBlockEntity) return pos.immutable();
         }
         return null;
