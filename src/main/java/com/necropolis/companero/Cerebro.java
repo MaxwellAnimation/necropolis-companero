@@ -112,6 +112,8 @@ class Cerebro {
 
     /** Lo oyen todos los jugadores cercanos, sea un jugador, LAN o servidor. */
     private void decir(Config config, ServerPlayer jugador, String texto) {
+        compa.gesto(Superviviente.HABLAR);
+        compa.getLookControl().setLookAt(jugador, 40.0f, 40.0f);
         Component linea = Component.literal("<" + config.nombreLimpio() + "> " + texto);
         for (ServerPlayer otro : jugador.level().players()) {
             if (otro == jugador || otro.distanceToSqr(compa) < 48 * 48) otro.sendSystemMessage(linea);

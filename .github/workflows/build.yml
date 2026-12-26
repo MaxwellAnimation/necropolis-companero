@@ -18,6 +18,12 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libvulkan1 >/dev/null 2>&1 || true
+          # el mod de armas y su dependencia, solo para la prueba
+          mkdir -p build/run/clientGameTest/mods
+          for p in dxTydNDF geckolib; do
+            url=$(curl -s -G "https://api.modrinth.com/v2/project/$p/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["26.3"]' | jq -r '.[0].files[0].url')
+            echo "$p $url"; curl -sL -o "build/run/clientGameTest/mods/$p.jar" "$url"
+          done
           timeout 600 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" gradle runClientGameTest --console=plain > cliente.log 2>&1 || true
           mkdir -p /tmp/c && cp cliente.log /tmp/c/ && find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/c/ \;
           cd /tmp/c && git init -q -b capturas && git add . && git -c user.name=ci -c user.email=ci@x commit -qm capturas

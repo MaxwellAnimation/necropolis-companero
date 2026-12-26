@@ -19,6 +19,14 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("gamemode creative @a");
             juego.waitTicks(200);
             medir(juego, s, "AL APARECER");
+            System.out.println("PRUEBA INVENTARIO " + juego.computeOnClient(c -> {
+                String texto = "";
+                for (int i = 0; i < c.player.getInventory().getContainerSize(); i++) {
+                    var pila = c.player.getInventory().getItem(i);
+                    if (String.valueOf(pila.getItem()).contains("jeg")) texto += " | " + pila.getCount() + " " + pila.getItem() + " " + pila.getComponentsPatch();
+                }
+                return texto;
+            }));
             aqui(s, "tp @s 14 64 27 -135 15");
             juego.waitTicks(100);
             juego.takeScreenshot("entrada");
@@ -34,6 +42,10 @@ public class Prueba implements FabricClientGameTest {
                 juego.waitTicks(40);
                 aqui(s, "execute as @e[type=necropolis_companero:superviviente,limit=1] run data get entity @s Pos");
             }
+            aqui(s, "tp @s 30 64 19 90 10");
+            aqui(s, "summon necropolis_companero:superviviente 27 64 19 {Rotation:[-90f,0f]}");
+            juego.waitTicks(12);
+            juego.takeScreenshot("saludo");
             // subir al tren: de pie mientras avanza, y sentado
             aqui(s, "execute as @e[type=ciudad_infinita:vagon,sort=nearest,limit=1] at @s run tp @p ~2 ~1.1 ~ -90 10");
             for (int i = 0; i < 6; i++) {

@@ -44,6 +44,13 @@ public class Superviviente extends PathfinderMob {
     public static final int TOTAL_SKINS = 10;
     private static final EntityDataAccessor<Integer> SKIN =
             SynchedEntityData.defineId(Superviviente.class, EntityDataSerializers.INT);
+    static final int SALUDAR = 1, HABLAR = 2, COMER = 3, ESTIRAR = 4, RASCARSE = 5, CELEBRAR = 6;
+    private static final int[] DURACION = {0, 36, 60, 32, 40, 36, 30};
+    private static final EntityDataAccessor<Integer> GESTO =
+            SynchedEntityData.defineId(Superviviente.class, EntityDataSerializers.INT);
+    private int inicioGesto = -1000, numeroGesto;
+    private int ocioso = 100, finVistazo, proximoVistazo = 60;
+    private boolean saludado;
     private UUID dueno;
     private boolean quieto;
     final Cerebro cerebro = new Cerebro(this);
@@ -96,6 +103,7 @@ public class Superviviente extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(SKIN, 0);
+        datos.define(GESTO, 0);
     }
 
     @Override
@@ -113,6 +121,60 @@ public class Superviviente extends PathfinderMob {
         mochila.fromItemList(entrada.listOrEmpty("Mochila", ItemStack.CODEC));
         String id = entrada.getStringOr("Dueno", "");
         if (!id.isEmpty()) dueno = UUID.fromString(id);
+    }
+
+    /** Empieza un gesto; no interrumpe las piernas, así que puede caminar o saltar mientras lo hace. */
+    void gesto(int tipo) {
+        entityData.set(GESTO, ++numeroGesto * 10 + tipo);
+        inicioGesto = tickCount;
+    }
+
+    int gestoActual() {
+        int tipo = entityData.get(GESTO) % 10;
+        return tickCount - inicioGesto < DURACION[tipo] ? tipo : 0;
+    }
+
+    float avanceGesto(float parcial) {
+        return tickCount - inicioGesto + parcial;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> dato) {
+        super.onSyncedDataUpdated(dato);
+        if (GESTO.equals(dato) && level().isClientSide() && entityData.get(GESTO) != 0) inicioGesto = tickCount;
+    }
+
+    /** Vistazos al caminar y pequeños gestos cuando no hay nada que hacer. */
+    private void vida(Player jugador, boolean peligro) {
+        if (peligro) {
+            ocioso = 100;
+            return;
+        }
+        if (!saludado && jugador != null && distanceToSqr(jugador) < 36.0 && hasLineOfSight(jugador)) {
+            saludado = true;
+            gesto(SALUDAR);
+            getLookControl().setLookAt(jugador, 40.0f, 40.0f);
+        }
+        boolean caminando = !getNavigation().isDone();
+        if (caminando && --proximoVistazo <= 0) {
+            proximoVistazo = 50 + getRandom().nextInt(70);
+            finVistazo = tickCount + 24;
+            float angulo = (yBodyRot + (getRandom().nextBoolean() ? 65 : -65)) * ((float) Math.PI / 180.0f);
+            ladoX = getX() - Math.sin(angulo) * 5;
+            ladoY = getEyeY() - 1 + getRandom().nextDouble() * 2.5;
+            ladoZ = getZ() + Math.cos(angulo) * 5;
+        }
+        if (mirandoAlLado()) getLookControl().setLookAt(ladoX, ladoY, ladoZ);
+        if (!caminando && --ocioso <= 0) {
+            ocioso = 140 + getRandom().nextInt(160);
+            gesto(getRandom().nextBoolean() ? ESTIRAR : RASCARSE);
+        }
+    }
+
+    private double ladoX, ladoY, ladoZ;
+
+    private boolean mirandoAlLado() {
+        return tickCount < finVistazo;
     }
 
     public void ordenarRomper(BlockPos pos) {
@@ -199,13 +261,16 @@ public class Superviviente extends PathfinderMob {
                 golpe = 14;
                 swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 doHurtTarget(mundo, peor);
+                if (!peor.isAlive() && cerca.size() == 1) gesto(CELEBRAR);
             }
         }
         Player jugador = buscarDueno();
         boolean agachado = jugador != null && jugador.isShiftKeyDown() && distanceToSqr(jugador) < 64.0;
         setPose(agachado ? Pose.CROUCHING : Pose.STANDING);
         boolean avanzando = !getNavigation().isDone();
-        if (onGround() && avanzando && (horizontalCollision || (isSprinting() && tickCount % 16 == 0))) getJumpControl().jump();
+        if (onGround() && avanzando && (horizontalCollision || (isSprinting() && tickCount % 12 == 0))) getJumpControl().jump();
+
+        vida(jugador, peor != null);
 
         // Si de verdad no encuentra camino (escaleras largas, huecos), aparece junto al jugador.
         if (jugador == null || quieto || getTarget() != null || distanceToSqr(jugador) < 100.0) {
@@ -306,6 +371,7 @@ public class Superviviente extends PathfinderMob {
             if (pila.has(DataComponents.FOOD)) {
                 pila.shrink(1);
                 heal(5.0f);
+                gesto(COMER);
                 playSound(SoundEvents.PLAYER_BURP, 0.7f, 1.0f);
                 return;
             }
@@ -378,7 +444,7 @@ public class Superviviente extends PathfinderMob {
 
         @Override
         public void tick() {
-            getLookControl().setLookAt(objetivo, 30.0f, 30.0f);
+            if (!mirandoAlLado()) getLookControl().setLookAt(objetivo, 30.0f, 30.0f);
             if (--espera > 0) return;
             espera = adjustedTickDelay(10);
             boolean lejos = distanceToSqr(objetivo) > 64.0;
