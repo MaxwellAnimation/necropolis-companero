@@ -91,8 +91,9 @@ public class Vagon extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput entrada) {
-        // Los trenes ya no se guardan: si viene del disco es de una versión anterior y se retira.
-        antiguo = true;
+        // Los trenes ya no se guardan: si trae posición guardada es de una versión anterior y se retira.
+        // (El comando summon también pasa por aquí, pero sin "origen".)
+        antiguo = entrada.getInt("origen").isPresent();
         sentido = entrada.getIntOr("sentido", 1);
         espera = entrada.getIntOr("espera", 0);
         recorrido = entrada.getDoubleOr("recorrido", 0);
