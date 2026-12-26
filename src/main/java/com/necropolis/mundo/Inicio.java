@@ -47,6 +47,6 @@ final class Inicio {
     }
 
     private static void dar(ServerPlayer jugador, ItemStack pila) {
-        if (!jugador.getInventory().add(pila)) jugador.drop(pila, false);
+        if (!jugador.getInventory().add(pila)) jugador.spawnAtLocation((net.minecraft.server.level.ServerLevel) jugador.level(), pila);
     }
 }
