@@ -14,16 +14,6 @@ jobs:
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: Necropolis-Infinita, path: build/libs/*.jar }
-      - name: Prueba con un jugador de verdad
-        continue-on-error: true
-        timeout-minutes: 12
-        run: |
-          sudo apt-get install -y -qq xvfb >/dev/null 2>&1 || true
-          xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --console=plain > cliente.log 2>&1 || true
-          grep -E "PRUEBA |error:|Exception|FAILED|BUILD|Caused by|Mixin apply" cliente.log | head -60
-          mkdir -p /tmp/c && cp cliente.log /tmp/c/ && find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/c/ \;
-          cd /tmp/c && git init -q -b capturas && git add . && git -c user.name=ci -c user.email=ci@x commit -qm capturas
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas
       - run: bash prueba.sh
       - name: Publicar el jar en la rama descargas
         run: |

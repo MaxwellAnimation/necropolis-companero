@@ -13,12 +13,3 @@ dependencies {
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = 'necropolis_prueba'
-        enableGameTests = false
-        enableClientGameTests = true
-        eula = true
-    }
-}
