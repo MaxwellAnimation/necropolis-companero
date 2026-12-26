@@ -3,6 +3,7 @@ $data modify storage necropolis:mem c."$(x)_$(z)" set value 1b
 $scoreboard players set #est nz_var $(x)
 scoreboard players operation #est nz_var %= #384 nz_var
 execute unless score #est nz_var matches 0 run function necropolis:subsuelo/tuneles
+execute if score #est nz_var matches 0 run function necropolis:subsuelo/tunel_paso
 execute store result score #s nz_var run random value 1..8
 execute unless score #est nz_var matches 0 if score #s nz_var matches 1 run function necropolis:subsuelo/bunker
 execute unless score #est nz_var matches 0 if score #s nz_var matches 2 run function necropolis:subsuelo/cloaca

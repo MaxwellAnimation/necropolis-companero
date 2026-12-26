@@ -41,7 +41,9 @@ public class Vagon extends Entity {
     private final List<Asiento> asientos = new ArrayList<>();
     private int espera, sentido = 1, atascado;
     private double recorrido, vel;
-    private boolean activado = true, iniciado;
+    private boolean activado = true, iniciado, antiguo;
+    /** Distancia mínima entre los centros de dos trenes de la misma línea. */
+    private static final double SEPARACION = 44;
 
     public Vagon(net.minecraft.world.entity.EntityType<? extends Vagon> tipo, Level mundo) {
         super(tipo, mundo);
@@ -89,6 +91,8 @@ public class Vagon extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput entrada) {
+        // Los trenes ya no se guardan: si viene del disco es de una versión anterior y se retira.
+        antiguo = true;
         sentido = entrada.getIntOr("sentido", 1);
         espera = entrada.getIntOr("espera", 0);
         recorrido = entrada.getDoubleOr("recorrido", 0);
@@ -112,6 +116,10 @@ public class Vagon extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (antiguo && !level().isClientSide()) {
+            retirar();
+            return;
+        }
         if (ACTIVOS.stream().noneMatch(v -> v == this)) ACTIVOS.add(this);
         double antes = getX();
         if (level() instanceof ServerLevel mundo) conducir(mundo);
@@ -137,20 +145,30 @@ public class Vagon extends Entity {
             activado = Config.leer().trenes;
             crearAsientos(mundo);
         }
+        for (int d = 17; d <= 22; d++) {
+            for (int lado = -1; lado <= 1; lado += 2) {
+                com.necropolis.mundo.Vias.asegurarRiel(mundo, (int) Math.floor(getX()) + d * sentido,
+                        (int) Math.floor(getY()), (int) Math.floor(getZ()) + lado);
+            }
+        }
         BlockPos frente = BlockPos.containing(getX() + 20 * sentido, getY(), getZ() - 1);
         // Nunca avanza si delante no hay riel.
         boolean libre = mundo.hasChunkAt(frente) && mundo.getBlockState(frente).is(net.minecraft.tags.BlockTags.RAILS)
                 && mundo.hasChunkAt(BlockPos.containing(getX() - 20 * sentido, getY(), getZ()));
         atascado = libre ? 0 : atascado + 1;
         double paso = 0;
+        double margen = huecoDelante() - SEPARACION;
         if (vel == 0 && espera < 160) {
             if (espera == 1) Trenes.comando(mundo, "execute as " + getStringUUID() + " at @s run function necropolis:tren/parada");
             espera++;
             if (espera == 140) puertas(mundo, false);
+        } else if (activado && libre && margen <= 0) {
+            // Hay otro tren delante: espera detrás sin contarlo como parada de estación.
+            vel = 0.001;
         } else if (activado && libre) {
             double falta = TRAMO - recorrido;
-            vel = Math.min(Math.min(vel + ACELERA, VMAX), Math.sqrt(2 * ACELERA * falta) + 0.02);
-            paso = Math.min(vel, falta);
+            vel = Math.min(Math.min(vel + ACELERA, VMAX), Math.sqrt(2 * ACELERA * Math.min(falta, margen)) + 0.02);
+            paso = Math.min(vel, Math.min(falta, margen));
             recorrido += paso;
             if (recorrido >= TRAMO - 0.001) {
                 recorrido = 0;
@@ -164,6 +182,18 @@ public class Vagon extends Entity {
         entityData.set(VEL, (float) (paso * sentido));
         setPos(entityData.get(ORIGEN) + avance, getY(), getZ());
         if (Math.abs(paso) > 0.08) atropellar(mundo);
+    }
+
+    /** Distancia al tren de la misma línea que va delante. */
+    private double huecoDelante() {
+        double hueco = 1000;
+        for (Vagon otro : ACTIVOS) {
+            if (otro == this || otro.isRemoved() || otro.level() != level()) continue;
+            if (Math.abs(otro.getZ() - getZ()) > 1 || Math.abs(otro.getY() - getY()) > 1) continue;
+            double d = (otro.getX() - getX()) * sentido;
+            if (d > 0 && d < hueco || d == 0 && otro.getId() < getId()) hueco = Math.max(d, 0);
+        }
+        return hueco;
     }
 
     private void seguir() {

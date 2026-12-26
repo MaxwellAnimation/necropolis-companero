@@ -49,7 +49,69 @@ public final class Vias {
         return capas.size() == 128 && capas.get(127) != null && capas.get(127).is(Blocks.POLISHED_ANDESITE);
     }
 
+    /**
+     * Construye lo que falte en un trozo ya cargado: primero la ciudad y encima las vías y la estación.
+     * Devuelve true si tuvo que construir.
+     */
+    private static boolean completar(ServerLevel mundo, int cx, int cz) {
+        LevelChunk trozo = mundo.getChunkSource().getChunkNow(cx, cz);
+        if (trozo == null) return false;
+        int x0 = cx << 4, z0 = cz << 4, suelo = mundo.getMinY() + 1;
+        BlockPos marca = new BlockPos(x0 + 1, suelo, z0);
+        if (trozo.getBlockState(marca).is(Blocks.BEDROCK)) return false;
+        BlockPos ciudad = new BlockPos(x0, suelo, z0);
+        if (!trozo.getBlockState(ciudad).is(Blocks.BEDROCK)) {
+            construirCiudad(mundo, trozo);
+            if (!trozo.getBlockState(ciudad).is(Blocks.BEDROCK)) return false;
+        }
+        construir(mundo, x0, z0);
+        mundo.setBlock(marca, Blocks.BEDROCK.defaultBlockState(), 18);
+        return true;
+    }
+
+    /** El constructor de la ciudad original no es público. */
+    private static void construirCiudad(ServerLevel mundo, LevelChunk trozo) {
+        try {
+            var metodo = Class.forName("com.zapxcustomer.ciudad.Urbanismo")
+                    .getDeclaredMethod("construir", ServerLevel.class, LevelChunk.class);
+            metodo.setAccessible(true);
+            metodo.invoke(null, mundo, trozo);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Repasa los trozos que rodean a cada jugador, del más cercano al más lejano: ninguno queda saltado. */
+    private static void repasar(MinecraftServer servidor) {
+        int radio = Math.min(servidor.getPlayerList().getViewDistance() + 1, 20);
+        for (ServerLevel mundo : servidor.getAllLevels()) {
+            if (!esCiudad(mundo)) continue;
+            int hechos = 0;
+            for (var jugador : mundo.players()) {
+                int px = jugador.getBlockX() >> 4, pz = jugador.getBlockZ() >> 4;
+                for (int r = 0; r <= radio && hechos < POR_TICK; r++) {
+                    for (int dx = -r; dx <= r && hechos < POR_TICK; dx++) {
+                        for (int dz = -r; dz <= r && hechos < POR_TICK; dz++) {
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) == r && completar(mundo, px + dx, pz + dz)) hechos++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Lo pide el tren antes de avanzar: si falta el riel en su camino, se vuelve a poner. */
+    public static void asegurarRiel(ServerLevel mundo, int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (!mundo.hasChunkAt(pos)) return;
+        completar(mundo, x >> 4, z >> 4);
+        if (mundo.getBlockState(pos).is(net.minecraft.tags.BlockTags.RAILS)) return;
+        mundo.setBlock(pos.below(), Blocks.GRAVEL.defaultBlockState(), 18);
+        mundo.setBlock(pos, b("rail[shape=east_west]"), 18);
+    }
+
     private static void procesar(MinecraftServer servidor) {
+        if (servidor.getTickCount() % 5 == 0) repasar(servidor);
         for (var entrada : PENDIENTES.entrySet()) {
             ServerLevel mundo = entrada.getKey();
             ArrayDeque<ChunkPos> cola = entrada.getValue();
@@ -148,7 +210,7 @@ public final class Vias {
         String piso = w == 14 ? "yellow_concrete" : w == 15 ? "polished_andesite" : (u + w) % 2 == 0 ? "smooth_stone" : "smooth_quartz";
         poner(l, x, 25, z, piso);
         columna(l, x, z, 26, 30, "air");
-        poner(l, x, 31, z, u % 6 == 3 && (w == 15 || w == 20) ? "sea_lantern" : "quartz_block");
+        poner(l, x, 31, z, u % 4 == 2 && (w == 15 || w == 18 || w == 22) ? "sea_lantern" : "quartz_block");
         if (w == 19 && u % 8 == 0 && u <= 56) columna(l, x, z, 26, 30, "quartz_pillar");
         if (w == 23 && (u >= 8 && u <= 13 || u >= 28 && u <= 33)) poner(l, x, 26, z, "quartz_slab");
         if (w == 23 && u == 58) l.cofre(x, 26, z);

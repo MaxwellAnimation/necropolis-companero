@@ -55,7 +55,7 @@ public class Prueba implements FabricClientGameTest {
                 juego.waitTicks(100);
                 trenes(juego, "METRO " + i);
             }
-            esperarTren(juego, 24, 25, "metro_en_anden", s, "tp @s 4 28 21 -60 12");
+            esperarTren(juego, 24, 25, "metro_en_anden", s, "tp @s 40 27 19 135 8");
             // subir al metro: de pie y sentado
             aqui(s, "execute as @e[type=ciudad_infinita:vagon,sort=nearest,limit=1] at @s run tp @p ~2 ~1.1 ~ -90 10");
             for (int i = 0; i < 6; i++) {
@@ -64,13 +64,98 @@ public class Prueba implements FabricClientGameTest {
             }
             juego.takeScreenshot("de_pie");
             aqui(s, "ride @s mount @e[type=ciudad_infinita:asiento,limit=1,sort=nearest]");
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 7; i++) {
                 juego.waitTicks(100);
                 relativo(juego, "SENTADO " + i);
                 rieles(juego, "VIAJANDO " + i);
             }
             juego.takeScreenshot("sentado");
+            aqui(s, "ride @s dismount");
+
+            // Vías en el servidor, avanzando mucho en las dos direcciones.
+            for (int x : new int[]{0, 384, 700, 1100, 1550, -384, -900}) {
+                aqui(s, "tp @s " + x + " 80 9");
+                juego.waitTicks(200);
+                System.out.println("PRUEBA SERVIDOR en x=" + x + " " + vias(s, x));
+                if (x == 0 || x == 384) System.out.println("PRUEBA ESTACION x=" + x + " " + estacion(s, x));
+            }
+            // Dos trenes puestos a propósito uno encima del otro: deben separarse solos.
+            aqui(s, "tp @s 110 75 70 -180 30");
+            juego.waitTicks(100);
+            for (int x : new int[]{100, 112}) {
+                s.runCommand("execute in minecraft:overworld positioned " + x + ".5 64 64.5 run function necropolis:tren/crear_superficie");
+            }
+            double menor = 1000;
+            for (int i = 0; i < 40; i++) {
+                juego.waitTicks(20);
+                double hueco = hueco(s);
+                if (i >= 20) menor = Math.min(menor, hueco);
+                if (i % 5 == 0) System.out.println("PRUEBA HUECO s=" + i + " " + hueco);
+                if (i == 25) juego.takeScreenshot("dos_trenes");
+            }
+            System.out.println("PRUEBA HUECO MINIMO " + menor);
         }
+    }
+
+    private String vias(TestServerContext s, int centro) {
+        return s.computeOnServer(servidor -> {
+            var mundo = servidor.overworld();
+            String texto = "";
+            for (int[] linea : new int[][]{{64, -1}, {64, 1}, {25, 11}, {25, 13}}) {
+                int cargados = 0, faltan = 0, primero = 0;
+                for (int x = centro - 150; x <= centro + 150; x++) {
+                    if (mundo.getChunkSource().getChunkNow(x >> 4, linea[1] >> 4) == null) continue;
+                    cargados++;
+                    if (!(mundo.getBlockState(new BlockPos(x, linea[0], linea[1])).getBlock() instanceof BaseRailBlock) && faltan++ == 0) primero = x;
+                }
+                texto += "z=" + linea[1] + " cargados=" + cargados + " sin_riel=" + faltan + (faltan > 0 ? " desde=" + primero : "") + "; ";
+            }
+            return texto;
+        });
+    }
+
+    /** Revisa andén, escalera y túnel subterráneo bloque a bloque. */
+    private String estacion(TestServerContext s, int base) {
+        return s.computeOnServer(servidor -> {
+            var mundo = servidor.overworld();
+            int sinPiso = 0, tapado = 0, peldanos = 0, paso = 0, tunel = 0;
+            for (int u = 2; u <= 61; u++) {
+                for (int w = 15; w <= 22; w++) {
+                    if (mundo.getBlockState(new BlockPos(base + u, 25, w)).isAir()) sinPiso++;
+                    if (w != 19 && !mundo.getBlockState(new BlockPos(base + u, 27, w)).isAir()) tapado++;
+                }
+            }
+            for (int u = 6; u <= 43; u++) {
+                int alto = 63 - (u - 5);
+                for (int w = 25; w <= 27; w++) {
+                    if (!String.valueOf(mundo.getBlockState(new BlockPos(base + u, alto, w)).getBlock()).contains("stairs")) peldanos++;
+                    for (int y = 1; y <= 3; y++) if (!mundo.getBlockState(new BlockPos(base + u, alto + y, w)).isAir()) paso++;
+                }
+            }
+            for (int x = base - 30; x <= base + 90; x++) {
+                for (int y = 40; y <= 42; y++) if (!mundo.getBlockState(new BlockPos(x, y, 34)).isAir()) tunel++;
+            }
+            return "anden_sin_piso=" + sinPiso + " anden_tapado=" + tapado + " peldanos_rotos=" + peldanos
+                    + " escalera_tapada=" + paso + " tunel_tapado=" + tunel;
+        });
+    }
+
+    /** Menor distancia entre dos trenes de la misma línea. */
+    private double hueco(TestServerContext s) {
+        return s.computeOnServer(servidor -> {
+            var mundo = servidor.overworld();
+            java.util.List<net.minecraft.world.entity.Entity> trenes = new java.util.ArrayList<>();
+            for (var e : mundo.getAllEntities()) if (e.getType().toString().contains("vagon")) trenes.add(e);
+            double menor = 1000;
+            for (var a : trenes) {
+                for (var b : trenes) {
+                    if (a != b && Math.abs(a.getZ() - b.getZ()) < 1 && Math.abs(a.getY() - b.getY()) < 1) {
+                        menor = Math.min(menor, Math.abs(a.getX() - b.getX()));
+                    }
+                }
+            }
+            return menor;
+        });
     }
 
     /** Espera a que un tren esté detenido en la estación y saca la foto. */

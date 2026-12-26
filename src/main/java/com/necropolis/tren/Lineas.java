@@ -45,7 +45,9 @@ public final class Lineas {
                 cerca |= Math.abs(dx) < 48 && dz < 80;
                 util |= avance > -230 && avance < 140 && dz < 96;
             }
-            if (!cerca && (!util || tren.atascado() > 100)) tren.retirar();
+            // Fuera de la zona activa el tren quedaría congelado y taparía la línea.
+            boolean congelado = !mundo.isPositionEntityTicking(tren.blockPosition());
+            if (!cerca && (!util || congelado || tren.atascado() > 100)) tren.retirar();
         }
     }
 
@@ -78,14 +80,17 @@ public final class Lineas {
     private static boolean crear(ServerLevel mundo, int centro, int y, int z, boolean metro) {
         if (!mundo.isPositionEntityTicking(new BlockPos(centro, y, z))) return false;
         for (int dx = -18; dx <= 18; dx += 6) if (!riel(mundo, centro + dx, y, z - 1)) return false;
-        AABB zona = new AABB(centro - 45, y - 2, z - 1, centro + 45, y + 4, z + 2);
-        if (!mundo.getEntitiesOfClass(Vagon.class, zona).isEmpty()) return false;
+        for (Vagon otro : Vagon.ACTIVOS) {
+            if (otro.level() == mundo && Math.abs(otro.getZ() - z - 0.5) <= 1 && Math.abs(otro.getY() - y) <= 1
+                    && Math.abs(otro.getX() - centro) < 60) return false;
+        }
         Trenes.comando(mundo, "execute in " + mundo.dimension().identifier() + " positioned " + (centro + 0.5) + " " + y + " " + (z + 0.5)
                 + " run function necropolis:tren/crear_" + (metro ? "metro" : "superficie"));
         // Cuánto falta para la próxima estación, para que frene justo en el andén.
         int parada = metro ? 24 : 48, sentido = metro ? 1 : -1;
         int falta = Math.floorMod((parada - centro) * sentido, ESTACION);
         List<Vagon> nuevos = mundo.getEntitiesOfClass(Vagon.class, new AABB(centro - 1, y - 1, z - 1, centro + 2, y + 2, z + 2));
+        Vagon.ACTIVOS.addAll(nuevos);
         for (Vagon tren : nuevos) tren.preparar(falta == 0 ? 0 : ESTACION - falta, falta == 0 ? 0 : 0.7);
         return !nuevos.isEmpty();
     }
