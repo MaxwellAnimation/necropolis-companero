@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.FlatLevelSource;
 public final class Vias {
     private static final Map<ServerLevel, ArrayDeque<ChunkPos>> PENDIENTES = new HashMap<>();
     private static final Map<String, BlockState> ESTADOS = new HashMap<>();
-    private static final int POR_TICK = 24;
+    private static final int POR_TICK = 10;
 
     private Vias() {}
 

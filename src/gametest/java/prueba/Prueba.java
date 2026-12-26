@@ -32,6 +32,7 @@ public class Prueba implements FabricClientGameTest {
             for (int i = 0; i < 12; i++) {
                 juego.waitTicks(100);
                 trenes(juego, "CALLE " + i);
+                System.out.println("PRUEBA CUENTA calle " + cuenta(s));
                 if (i == 2) juego.takeScreenshot("calle");
             }
             esperarTren(juego, 48, 64, "calle_tren_en_anden", s, "tp @s 24 68 9 -115 15");
@@ -54,6 +55,7 @@ public class Prueba implements FabricClientGameTest {
             for (int i = 0; i < 6; i++) {
                 juego.waitTicks(100);
                 trenes(juego, "METRO " + i);
+                System.out.println("PRUEBA CUENTA metro " + cuenta(s));
             }
             esperarTren(juego, 24, 25, "metro_en_anden", s, "tp @s 40 27 19 135 8");
             // subir al metro: de pie y sentado
@@ -137,6 +139,21 @@ public class Prueba implements FabricClientGameTest {
             }
             return "anden_sin_piso=" + sinPiso + " anden_tapado=" + tapado + " peldanos_rotos=" + peldanos
                     + " escalera_tapada=" + paso + " tunel_tapado=" + tunel;
+        });
+    }
+
+    /** Cuántos trenes y piezas de tren hay, y cuánto tarda el servidor en cada tick. */
+    private String cuenta(TestServerContext s) {
+        return s.computeOnServer(servidor -> {
+            int trenes = 0, piezas = 0;
+            for (var mundo : servidor.getAllLevels()) {
+                for (var e : mundo.getAllEntities()) {
+                    String tipo = e.getType().toString();
+                    if (tipo.contains("vagon")) trenes++;
+                    else if (tipo.contains("block_display")) piezas++;
+                }
+            }
+            return "trenes=" + trenes + " piezas=" + piezas + " ms_por_tick=" + servidor.getAverageTickTimeNanos() / 1000000.0;
         });
     }
 
