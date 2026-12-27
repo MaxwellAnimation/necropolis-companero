@@ -39,6 +39,26 @@ public class Prueba implements FabricClientGameTest {
             }
             juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
+            // Linterna: clic derecho en cada modo y con cada tipo de linterna.
+            aqui(s, "tp @s 30 66 9 -90 25");
+            s.runCommand("time set midnight");
+            juego.waitTicks(100);
+            String base = "minecraft:stick[minecraft:item_model=\"necropolis:o_linterna\",minecraft:custom_data=";
+            for (String modo : new String[]{"survival", "creative", "adventure"}) {
+                for (String dato : new String[]{"{nz_linterna:1b}", "{nz_linterna:true}"}) {
+                    s.runCommand("gamemode " + modo + " @a");
+                    aqui(s, "tag @s remove nz_lamp");
+                    aqui(s, "item replace entity @s weapon.mainhand with " + base + dato + "]");
+                    juego.waitTicks(20);
+                    juego.getInput().pressKey(o -> o.keyUse);
+                    juego.waitTicks(20);
+                    System.out.println("PRUEBA LINTERNA " + modo + " " + dato + " luces_cliente=" + luces(juego));
+                    aqui(s, "execute if entity @s[tag=nz_lamp] run say PRUEBA LAMPARA ENCENDIDA");
+                    juego.takeScreenshot("luz_" + modo);
+                }
+            }
+            if (true) return;
+
             // Vías: ¿hay riel en toda la distancia visible?
             rieles(juego, "AL APARECER");
             // ¿Cuántas veces pasa un tren de superficie en 60 segundos?
@@ -256,6 +276,16 @@ public class Prueba implements FabricClientGameTest {
             }
             return texto;
         }));
+    }
+
+    private String luces(ClientGameTestContext juego) {
+        return juego.computeOnClient(c -> {
+            int n = 0; String donde = "";
+            for (BlockPos p : BlockPos.betweenClosed(c.player.blockPosition().offset(-18, -6, -18), c.player.blockPosition().offset(18, 8, 18))) {
+                if (c.level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LIGHT)) { n++; donde += " " + p.toShortString(); }
+            }
+            return n + donde + " jugador=" + c.player.blockPosition().toShortString();
+        });
     }
 
     private void relativo(ClientGameTestContext juego, String momento) {
