@@ -95,6 +95,7 @@ final class Supervivencia {
                     frio(j);
                 }
                 hud(servidor, j);
+                comando(servidor, "bossbar remove necropolis:sed_" + j.getStringUUID());
                 if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(j, Sed.TIPO)) {
                     net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, new Sed(vivo && duro ? valor(servidor, j, "nz_sed", 100) : -1));
                 }
@@ -170,29 +171,11 @@ final class Supervivencia {
         }
     }
 
-    private static void hud(MinecraftServer s, ServerPlayer j, boolean conSed) {
+    private static void hud(MinecraftServer s, ServerPlayer j) {
         String texto = "";
-        barraSed(s, j, conSed);
         if (j.entityTags().contains("nz_lamp")) texto += "🔦 Pila " + valor(s, j, "nz_pila", PILA_LLENA) * 100 / PILA_LLENA + "%";
         // La infección ya usa esta barra: tiene prioridad.
         if (!texto.isEmpty() && valor(s, j, "nz_inf", 0) == 0) aviso(j, texto.trim(), "white");
-    }
-
-    /** Barra azul arriba de la pantalla, siempre visible en supervivencia. */
-    private static void barraSed(MinecraftServer s, ServerPlayer j, boolean visible) {
-        String barra = "necropolis:sed_" + j.getStringUUID();
-        if (!visible) {
-            comando(s, "bossbar set " + barra + " visible false");
-            return;
-        }
-        int sed = valor(s, j, "nz_sed", 100);
-        comando(s, "bossbar add " + barra + " \"Sed\"");
-        comando(s, "bossbar set " + barra + " players " + j.getStringUUID());
-        comando(s, "bossbar set " + barra + " style notched_10");
-        comando(s, "bossbar set " + barra + " color " + (sed < 20 ? "red" : "blue"));
-        comando(s, "bossbar set " + barra + " name \"Sed " + sed + "%\"");
-        comando(s, "bossbar set " + barra + " value " + sed);
-        comando(s, "bossbar set " + barra + " visible true");
     }
 
     // ---------- Persecución ----------

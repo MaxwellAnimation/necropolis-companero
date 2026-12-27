@@ -115,6 +115,19 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("kill @e[type=#necropolis:zombis]");
             s.runCommand("kill @e[tag=nz_incendio]");
 
+            // Barra de sed: se ve y sube al tomar agua.
+            aqui(s, "tp @s 30 64 9 -90 10");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "scoreboard players set @s nz_sed 35");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:potion[potion_contents={potion:\"minecraft:water\"}]");
+            juego.waitTicks(40);
+            juego.takeScreenshot("sed_antes");
+            juego.getInput().holdKeyFor(o -> o.keyUse, 45);
+            juego.waitTicks(40);
+            aqui(s, "execute if score @s nz_sed matches 70..80 run say PRUEBA TOMAR AGUA OK");
+            juego.takeScreenshot("sed_despues");
+            aqui(s, "scoreboard players set @s nz_sed 100");
+
             // Clases y reputación.
             aqui(s, "tp @s 30 66 9 -90 10");
             s.runCommand("gamemode survival @a");

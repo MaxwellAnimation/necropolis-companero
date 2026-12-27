@@ -14,7 +14,8 @@
   ],
   "client": [
    "com.necropolis.companero.CompaneroCliente",
-   "com.necropolis.tren.TrenesCliente"
+   "com.necropolis.tren.TrenesCliente",
+   "com.necropolis.mundo.SedCliente"
   ],
   "modmenu": [
    "com.necropolis.companero.OpcionesModMenu"
