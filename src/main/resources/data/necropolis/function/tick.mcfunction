@@ -28,3 +28,6 @@ execute as @a[gamemode=!creative,gamemode=!spectator] at @s if score @s nz_dano 
 execute as @a if score @s nz_man matches 1.. run function necropolis:infeccion/curar
 execute as @a if score @s nz_muertes matches 1.. run scoreboard players set @s nz_inf 0
 scoreboard players set @a[scores={nz_muertes=1..}] nz_muertes 0
+
+execute as @e[type=minecraft:item_display,tag=nz_ave,tag=!nz_vuela] at @s if entity @a[distance=..6] run function necropolis:ave/asustar
+execute as @e[type=minecraft:item_display,tag=nz_vuela] at @s run function necropolis:ave/volar

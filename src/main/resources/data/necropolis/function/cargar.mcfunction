@@ -27,3 +27,9 @@ scoreboard players add #niebla nz_var 0
 scoreboard players add #acida nz_var 0
 scoreboard players add #luna nz_var 0
 scoreboard players add #tor nz_var 0
+
+scoreboard objectives add nz_sed dummy
+scoreboard objectives add nz_pila dummy
+scoreboard objectives add nz_bebio minecraft.used:minecraft.potion
+scoreboard objectives add nz_leche minecraft.used:minecraft.milk_bucket
+execute unless score #duro nz_op matches 0.. run scoreboard players set #duro nz_op 1

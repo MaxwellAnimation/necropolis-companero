@@ -9,3 +9,7 @@ execute if score #a nz_var matches 7 at @s run playsound minecraft:entity.warden
 execute if score #a nz_var matches 8 at @s run playsound minecraft:ambient.soul_sand_valley.mood ambient @s ~-2 ~ ~9 0.9 0.6
 execute if score #a nz_var matches 9 run title @s actionbar {text:"Algo te está siguiendo...",color:"dark_red",italic:true}
 execute if score #a nz_var matches 10 run effect give @s minecraft:darkness 5 0 true
+execute if score #a nz_var matches 11 at @s run playsound minecraft:entity.villager.death ambient @s ~14 ~ ~-9 0.9 0.5
+execute if score #a nz_var matches 12 at @s run playsound minecraft:entity.generic.explode ambient @s ~-20 ~ ~12 0.9 0.5
+execute if score #a nz_var matches 13 at @s run playsound minecraft:entity.wolf.big.howl ambient @s ~16 ~ ~15 0.9 0.7
+execute if score #a nz_var matches 14 at @s run playsound minecraft:entity.firework_rocket.blast_far ambient @s ~-15 ~ ~-14 0.9 0.6

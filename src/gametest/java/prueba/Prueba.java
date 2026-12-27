@@ -39,6 +39,45 @@ public class Prueba implements FabricClientGameTest {
             }
             juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
+            // Tanda 1: sed, comida, cura, pilas, cuervos, luces.
+            System.setProperty("nz.rapido", "true");
+            aqui(s, "tp @s 30 66 9 -90 20");
+            s.runCommand("time set noon");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:ghast_tear[minecraft:custom_data={nz_cura:true}]");
+            aqui(s, "item replace entity @s hotbar.1 with minecraft:bread 10");
+            aqui(s, "scoreboard players set @s nz_inf 50");
+            juego.waitTicks(30);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(200);
+            aqui(s, "execute if score @s nz_inf matches 0 run say PRUEBA CURA OK");
+            aqui(s, "execute if score @s nz_sed matches ..99 run say PRUEBA SED BAJA OK");
+            aqui(s, "execute if items entity @s container.* minecraft:rotten_flesh run say PRUEBA PODRIDA OK");
+            for (String cosa : new String[]{"cura", "pilas", "mascara"}) aqui(s, "recipe give @s necropolis:" + cosa);
+            aqui(s, "scoreboard players set @s nz_sed 30");
+            aqui(s, "function necropolis:ave/posar");
+            aqui(s, "execute if entity @e[tag=nz_ave,distance=..20] run say PRUEBA CUERVOS OK");
+            juego.waitTicks(10);
+            juego.takeScreenshot("cuervos_y_sed");
+            aqui(s, "tp @s 37 66 12");
+            juego.waitTicks(15);
+            aqui(s, "execute if entity @e[tag=nz_vuela] run say PRUEBA CUERVOS VUELAN OK");
+            juego.takeScreenshot("cuervos_vuelan");
+            aqui(s, "item replace entity @s armor.head with minecraft:leather_helmet[minecraft:custom_data={nz_mascara:true},minecraft:dyed_color=2503224]");
+            aqui(s, "summon minecraft:zombie ~2 ~ ~ {NoAI:1b,Tags:[\"nz_prueba\"]}");
+            juego.waitTicks(10);
+            s.runCommand("kill @e[tag=nz_prueba]");
+            juego.waitTicks(20);
+            aqui(s, "execute if entity @e[tag=nz_sangre,distance=..8] run say PRUEBA SANGRE OK");
+            aqui(s, "tp @s ~ ~ ~ -90 50");
+            juego.waitTicks(10);
+            juego.takeScreenshot("sangre");
+            aqui(s, "function necropolis:menu");
+            System.setProperty("nz.rapido", "false");
+            aqui(s, "item replace entity @s armor.head with minecraft:air");
+            aqui(s, "scoreboard players set @s nz_sed 100");
+            s.runCommand("gamemode creative @a");
+
             // Linterna: clic derecho en cada modo y con cada tipo de linterna.
             aqui(s, "tp @s 30 66 9 -90 25");
             s.runCommand("time set midnight");

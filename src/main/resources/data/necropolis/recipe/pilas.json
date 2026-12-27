@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["I", "C", "R"], "key": {"I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot", "R": "minecraft:redstone"}, "result": {"id": "minecraft:copper_ingot", "count": 1, "components": {"minecraft:item_name": {"text": "Pilas", "color": "yellow"}, "minecraft:custom_data": {"nz_pilas": true}}}}

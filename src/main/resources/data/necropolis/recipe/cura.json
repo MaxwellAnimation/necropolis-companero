@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": [" G ", "SBS", " G "], "key": {"G": "minecraft:gold_ingot", "S": "minecraft:spider_eye", "B": "minecraft:glass_bottle"}, "result": {"id": "minecraft:ghast_tear", "count": 1, "components": {"minecraft:item_name": {"text": "Cura contra la infección", "color": "green"}, "minecraft:custom_data": {"nz_cura": true}}}}
