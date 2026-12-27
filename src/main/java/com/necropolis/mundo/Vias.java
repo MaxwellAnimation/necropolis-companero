@@ -58,7 +58,7 @@ public final class Vias {
         if (trozo == null) return false;
         int x0 = cx << 4, z0 = cz << 4, suelo = mundo.getMinY() + 1;
         BlockPos marca = new BlockPos(x0 + 1, suelo, z0);
-        if (trozo.getBlockState(marca).is(Blocks.BEDROCK)) return false;
+        if (trozo.getBlockState(marca).is(Blocks.BEDROCK)) return reparar(mundo, trozo, x0, z0);
         BlockPos ciudad = new BlockPos(x0, suelo, z0);
         if (!trozo.getBlockState(ciudad).is(Blocks.BEDROCK)) {
             construirCiudad(mundo, trozo);
@@ -67,6 +67,34 @@ public final class Vias {
         construir(mundo, x0, z0);
         mundo.setBlock(marca, Blocks.BEDROCK.defaultBlockState(), 18);
         return true;
+    }
+
+    /** Si a un trozo ya construido le falta un tramo de vía, lo repone. */
+    private static boolean reparar(ServerLevel mundo, LevelChunk trozo, int x0, int z0) {
+        int w0 = Math.floorMod(z0, 64);
+        int[][] filas = w0 == 48 ? new int[][]{{15, 64}} : w0 == 0 ? new int[][]{{1, 64}, {11, 25}, {13, 25}} : new int[0][];
+        boolean hecho = false;
+        for (int[] fila : filas) {
+            for (int x = x0; x < x0 + 16; x++) {
+                BlockPos pos = new BlockPos(x, fila[1], z0 + fila[0]);
+                if (trozo.getBlockState(pos).is(net.minecraft.tags.BlockTags.RAILS)) continue;
+                if (!hecho) {
+                    org.slf4j.LoggerFactory.getLogger("necropolis").info("Vía repuesta en {}: había {}, debajo {} y {}", pos,
+                            trozo.getBlockState(pos).getBlock(), trozo.getBlockState(pos.below()).getBlock(),
+                            trozo.getBlockState(pos.below(2)).getBlock());
+                }
+                ponerVia(mundo, pos);
+                hecho = true;
+            }
+        }
+        return hecho;
+    }
+
+    /** Riel sobre grava, con un bloque firme debajo para que la grava no se caiga. */
+    private static void ponerVia(ServerLevel mundo, BlockPos pos) {
+        mundo.setBlock(pos.below(2), Blocks.STONE.defaultBlockState(), 18);
+        mundo.setBlock(pos.below(), Blocks.GRAVEL.defaultBlockState(), 18);
+        mundo.setBlock(pos, b("rail[shape=east_west]"), 18);
     }
 
     /** El constructor de la ciudad original no es público. */
@@ -106,8 +134,7 @@ public final class Vias {
         if (!mundo.hasChunkAt(pos)) return;
         completar(mundo, x >> 4, z >> 4);
         if (mundo.getBlockState(pos).is(net.minecraft.tags.BlockTags.RAILS)) return;
-        mundo.setBlock(pos.below(), Blocks.GRAVEL.defaultBlockState(), 18);
-        mundo.setBlock(pos, b("rail[shape=east_west]"), 18);
+        ponerVia(mundo, pos);
     }
 
     private static void procesar(MinecraftServer servidor) {
@@ -180,6 +207,7 @@ public final class Vias {
     /** Franja del tren de superficie: despejada, con balasto y dos rieles. */
     private static void superficie(Paisaje.Lienzo l, int x, int z, int w, boolean ciudad) {
         columna(l, x, z, 64, ciudad ? 100 : 69, "air");
+        poner(l, x, 62, z, "stone");
         poner(l, x, 63, z, "gravel");
         if (w == 63 || w == 1) poner(l, x, 64, z, "rail[shape=east_west]");
     }

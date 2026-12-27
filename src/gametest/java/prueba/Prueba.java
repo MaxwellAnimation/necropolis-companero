@@ -141,8 +141,8 @@ public class Prueba implements FabricClientGameTest {
             }
             for (int x = base - 30; x <= base + 90; x++) {
                 for (int y = 40; y <= 42; y++) {
-                    var bloque = mundo.getBlockState(new BlockPos(x, y, 34));
-                    if (!bloque.isAir() && tunel++ < 3) System.out.println("PRUEBA TUNEL bloque en " + x + " " + y + " 34: " + bloque.getBlock());
+                    var bloque = mundo.getBlockState(new BlockPos(x, y, 35));
+                    if (!bloque.isAir() && tunel++ < 3) System.out.println("PRUEBA TUNEL bloque en " + x + " " + y + " 35: " + bloque.getBlock());
                 }
             }
             return "anden_sin_piso=" + sinPiso + " anden_tapado=" + tapado + " peldanos_rotos=" + peldanos
