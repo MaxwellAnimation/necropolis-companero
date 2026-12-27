@@ -181,7 +181,8 @@ public class Vagon extends Entity {
         float avance = entityData.get(AVANCE) + (float) (paso * sentido);
         entityData.set(AVANCE, avance);
         entityData.set(VEL, (float) (paso * sentido));
-        setPos(entityData.get(ORIGEN) + avance, getY(), getZ());
+        // La altura es siempre la de su vía: calle o subterráneo.
+        setPos(entityData.get(ORIGEN) + avance, getY() > 45 ? 64 : 25, getZ());
         if (Math.abs(paso) > 0.08) atropellar(mundo);
     }
 
@@ -235,7 +236,9 @@ public class Vagon extends Entity {
     private void llevar(double antes, double paso) {
         AABB dentro = new AABB(antes - 14, getY() - 0.3, getZ() - 1.4, antes + 14, getY() + 3.6, getZ() + 1.4);
         for (Entity otro : level().getEntities(this, dentro)) {
-            if (otro.isPassenger() || otro instanceof Asiento || otro.getVehicle() == this) continue;
+            // Solo se lleva a seres vivos y objetos tirados: nunca a otro tren ni a sus piezas.
+            if (!(otro instanceof LivingEntity || otro instanceof net.minecraft.world.entity.item.ItemEntity)) continue;
+            if (otro.isPassenger()) continue;
             boolean mio = otro instanceof Player jugador ? level().isClientSide() && jugador.isLocalPlayer() : !level().isClientSide();
             if (!mio) continue;
             if (paso != 0) otro.setPos(otro.getX() + paso, otro.getY(), otro.getZ());

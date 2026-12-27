@@ -101,6 +101,13 @@ public class Prueba implements FabricClientGameTest {
                 if (i == 25) juego.takeScreenshot("dos_trenes");
             }
             System.out.println("PRUEBA HUECO MINIMO " + menor);
+            System.out.println("PRUEBA ALTURAS " + s.computeOnServer(servidor -> {
+                String texto = "";
+                for (var e : servidor.overworld().getAllEntities()) {
+                    if (e.getType().toString().contains("vagon")) texto += " y=" + e.getY();
+                }
+                return texto;
+            }) + " " + vias(s, 100));
         }
     }
 
