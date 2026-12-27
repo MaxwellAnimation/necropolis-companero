@@ -217,7 +217,7 @@ final class Supervivencia {
 
     private static BlockState apagado(BlockState e) {
         if (e.is(Blocks.SEA_LANTERN)) return Blocks.SMOOTH_QUARTZ.defaultBlockState();
-        if (e.is(Blocks.SHROOMLIGHT)) return Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+        if (e.is(Blocks.SHROOMLIGHT)) return Blocks.DYED_TERRACOTTA.orange().defaultBlockState();
         if (e.is(Blocks.OCHRE_FROGLIGHT) || e.is(Blocks.PEARLESCENT_FROGLIGHT) || e.is(Blocks.VERDANT_FROGLIGHT)) {
             return Blocks.SMOOTH_STONE.defaultBlockState();
         }
