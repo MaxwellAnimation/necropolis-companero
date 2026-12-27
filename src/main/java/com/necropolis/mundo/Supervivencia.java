@@ -43,6 +43,7 @@ final class Supervivencia {
     private static final List<Apagada> apagadas = new ArrayList<>();
 
     static void registrar() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Sed.TIPO, Sed.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Supervivencia::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> encender(Integer.MAX_VALUE));
         ServerLivingEntityEvents.AFTER_DEATH.register((muerto, causa) -> {
@@ -93,7 +94,10 @@ final class Supervivencia {
                     sed(servidor, j, t, rapido);
                     frio(j);
                 }
-                hud(servidor, j, vivo && duro);
+                hud(servidor, j);
+                if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(j, Sed.TIPO)) {
+                    net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, new Sed(vivo && duro ? valor(servidor, j, "nz_sed", 100) : -1));
+                }
             }
             if (vivo && duro && t % (rapido ? 60 : 6000) == 0) pudrir(j);
             if (t % 8 == 0 && j.getHealth() <= 8 && j.onGround() && vivo) huellas(servidor, j);
