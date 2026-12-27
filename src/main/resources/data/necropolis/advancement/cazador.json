@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:diamond_sword"}, "title": "Cazador", "description": "Elimina 100 infectados", "frame": "challenge"}, "criteria": {"a": {"trigger": "minecraft:impossible"}}, "parent": "necropolis:inicio"}

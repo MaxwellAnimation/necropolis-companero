@@ -40,3 +40,4 @@ summon minecraft:zombie ~8 ~1 ~8
 summon minecraft:zombie ~5 ~1 ~14
 setblock ~11 ~1 ~12 minecraft:chest{LootTable:"necropolis:botin"}
 execute positioned ~6 ~1 ~8 run function necropolis:invocar/cirujano_jefe
+execute positioned ~8 ~1 ~8 unless entity @e[tag=nz_jefe,distance=..200] run function necropolis:invocar/cirujano_jefe

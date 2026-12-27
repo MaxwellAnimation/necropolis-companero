@@ -47,7 +47,7 @@ final class Supervivencia {
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> encender(Integer.MAX_VALUE));
         ServerLivingEntityEvents.AFTER_DEATH.register((muerto, causa) -> {
             if (muerto instanceof Enemy && muerto.level() instanceof ServerLevel mundo) {
-                mancha(mundo.getServer(), muerto.getStringUUID(), 1.1f);
+                mancha(mundo.getServer(), muerto, 1.1f);
             }
         });
         UseItemCallback.EVENT.register((jugador, mundo, mano) -> {
@@ -187,9 +187,10 @@ final class Supervivencia {
     }
 
     // ---------- Sangre ----------
-    private static void mancha(MinecraftServer s, String quien, float lado) {
+    private static void mancha(MinecraftServer s, net.minecraft.world.entity.Entity quien, float lado) {
         float medio = -lado / 2;
-        comando(s, "execute at " + quien + " align y run summon minecraft:block_display ~ ~0.01 ~ {Tags:[\"nz_sangre\"],"
+        comando(s, "execute in " + quien.level().dimension().identifier() + " run summon minecraft:block_display " + quien.getX() + " "
+                + (Math.floor(quien.getY()) + 0.01) + " " + quien.getZ() + " {Tags:[\"nz_sangre\"],"
                 + "block_state:{Name:\"minecraft:red_nether_bricks\"},transformation:{translation:[" + medio + "f,0f," + medio
                 + "f],scale:[" + lado + "f,0.015f," + lado + "f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}");
     }
@@ -198,7 +199,7 @@ final class Supervivencia {
         BlockPos antes = huella.get(j.getUUID());
         if (antes != null && antes.distSqr(j.blockPosition()) < 4) return;
         huella.put(j.getUUID(), j.blockPosition());
-        mancha(s, j.getStringUUID(), 0.25f);
+        mancha(s, j, 0.25f);
     }
 
     // ---------- Luces ----------

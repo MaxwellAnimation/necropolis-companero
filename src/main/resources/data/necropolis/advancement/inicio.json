@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:rotten_flesh"}, "title": "Necrópolis", "description": "Despierta en la ciudad muerta", "frame": "task", "background": "minecraft:gui/advancements/backgrounds/stone"}, "criteria": {"a": {"trigger": "minecraft:impossible"}}}

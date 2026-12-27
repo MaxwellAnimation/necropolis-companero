@@ -21,3 +21,6 @@ execute if score #luna nz_var matches 1.. as @a at @s run particle minecraft:dus
 execute if score #luna nz_var matches 1.. run effect give @e[type=#necropolis:zombis] minecraft:speed 3 0 true
 scoreboard players remove #luna nz_var 1
 execute as @a[tag=!nz_inicio] at @s run function necropolis:inicio
+scoreboard players add #horda nz_var 1
+execute if score #horda nz_var matches 8340 run tellraw @a {text:"Se siente algo... la gran horda llega en un minuto.",color:"dark_red"}
+execute if score #horda nz_var matches 8400.. run function necropolis:evento/gran_horda

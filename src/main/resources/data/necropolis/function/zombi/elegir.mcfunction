@@ -64,3 +64,5 @@ execute if score @s nz_var matches 61 at @s run function necropolis:zombi/arana
 execute if score @s nz_var matches 62 at @s run function necropolis:zombi/flor_carne
 execute if score @s nz_var matches 63 at @s run function necropolis:zombi/ojo_errante
 execute if score @s nz_var matches 64 at @s run function necropolis:zombi/jirafa
+execute if entity @s[type=#necropolis:zombis] if predicate {condition:"minecraft:random_chance",chance:0.06} run function necropolis:zombi/ciego
+execute if entity @s[type=#necropolis:zombis,tag=!nz_ciego] if predicate {condition:"minecraft:random_chance",chance:0.06} run function necropolis:zombi/divide

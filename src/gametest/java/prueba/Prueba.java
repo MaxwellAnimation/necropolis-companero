@@ -78,6 +78,41 @@ public class Prueba implements FabricClientGameTest {
             aqui(s, "scoreboard players set @s nz_sed 100");
             s.runCommand("gamemode creative @a");
 
+            // Tanda 2: divisible, jefe por fases, lugares, alambre, temblor, logros.
+            aqui(s, "tp @s 30 66 9 -90 20");
+            aqui(s, "summon minecraft:zombie ~4 ~-2 ~ {NoAI:1b,Tags:[\"nz_listo\",\"nz_divide\"]}");
+            juego.waitTicks(10);
+            s.runCommand("kill @e[tag=nz_divide]");
+            juego.waitTicks(20);
+            aqui(s, "execute if entity @e[tag=nz_mitad] run say PRUEBA DIVIDE OK");
+            s.runCommand("kill @e[tag=nz_mitad]");
+            aqui(s, "function necropolis:invocar/cirujano_jefe");
+            juego.waitTicks(20);
+            s.runCommand("data merge entity @e[tag=nz_jefe,limit=1] {Health:30f,NoAI:1b}");
+            juego.waitTicks(30);
+            aqui(s, "execute if entity @e[tag=nz_fase3] run say PRUEBA FASE OK");
+            juego.takeScreenshot("jefe");
+            s.runCommand("kill @e[tag=nz_jefe]");
+            for (String lugar : new String[]{"centro_comercial", "refugiados", "bandidos"}) {
+                aqui(s, "tp @s 30 72 2000");
+                juego.waitTicks(60);
+                aqui(s, "execute positioned 40 63 1992 run function necropolis:lugar/" + lugar);
+                aqui(s, "tp @s 36 72 1984 -40 30");
+                juego.waitTicks(60);
+                juego.takeScreenshot("lugar_" + lugar);
+                s.runCommand("kill @e[type=!minecraft:player,x=40,y=63,z=1992,dx=16,dy=16,dz=16]");
+            }
+            aqui(s, "function necropolis:evento/temblor");
+            juego.waitTicks(60);
+            aqui(s, "function necropolis:evento/incendio");
+            aqui(s, "function necropolis:evento/gran_horda");
+            juego.waitTicks(40);
+            juego.takeScreenshot("eventos");
+            aqui(s, "execute if entity @s[advancements={necropolis:inicio=true,necropolis:jefe=false}] run say PRUEBA LOGROS OK");
+            aqui(s, "function necropolis:kit");
+            s.runCommand("kill @e[type=#necropolis:zombis]");
+            s.runCommand("kill @e[tag=nz_incendio]");
+
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "companero");

@@ -17,7 +17,7 @@ $scoreboard players set #gx nz_var $(x)
 scoreboard players operation #gx nz_var %= #384 nz_var
 $scoreboard players set #gx nz_var $(x)
 scoreboard players operation #gx nz_var %= #768 nz_var
-execute store result score #l nz_var run random value 1..30
+execute store result score #l nz_var run random value 1..34
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 1 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/hospital
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 2 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/comisaria
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 3 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/campamento_militar
@@ -48,6 +48,10 @@ execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if sc
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 28 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/puente_colapsado
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 29 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/central_electrica
 execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 30 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/barrio_inundado
+execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 31 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/refugiados
+execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 32 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/bandidos
+execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 33 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/centro_comercial
+execute if score #zona nz_var matches 0 unless score #est nz_var matches 0 if score #l nz_var matches 34 positioned ~16 ~ ~16 unless entity @a[distance=..34] run function necropolis:lugar/centro_comercial
 execute store result score #q nz_var run random value 1..6
 execute if score #q nz_var matches 1 if score #gusano nz_op matches 1 positioned ~48 ~-23 ~33 unless entity @e[tag=nz_gusano] run function necropolis:invocar/gusano
 execute if score #q nz_var matches 2..3 if score #super nz_op matches 1 positioned ~12 ~1 ~14 run function necropolis:invocar/superviviente

@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "minecraft:written_book"}, "title": "¿Qué pasó aquí?", "description": "Encuentra un libro con pistas", "frame": "task"}, "criteria": {"a": {"trigger": "minecraft:impossible"}}, "parent": "necropolis:inicio"}
