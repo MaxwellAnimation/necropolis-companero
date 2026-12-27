@@ -26,7 +26,8 @@ public class Prueba implements FabricClientGameTest {
             juego.waitTicks(10);
 
             // Armas en la mano: primera persona y vista de frente.
-            aqui(s, "tp @s ~ ~ ~ -90 5");
+            aqui(s, "tp @s 30 66 9 -90 5");
+            juego.waitTicks(100);
             for (String[] arma : new String[][]{{"iron_axe", "o_hacha"}, {"iron_sword", "o_machete"}, {"stone_sword", "o_bate"}}) {
                 aqui(s, "item replace entity @s weapon.mainhand with minecraft:" + arma[0] + "[minecraft:item_model=\"necropolis:" + arma[1] + "\"]");
                 juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
