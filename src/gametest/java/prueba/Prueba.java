@@ -25,6 +25,19 @@ public class Prueba implements FabricClientGameTest {
             juego.tryClickScreenButton("gui.jeg.magazine_mode.confirm");
             juego.waitTicks(10);
 
+            // Armas en la mano: primera persona y vista de frente.
+            aqui(s, "tp @s ~ ~ ~ -90 5");
+            for (String[] arma : new String[][]{{"iron_axe", "o_hacha"}, {"iron_sword", "o_machete"}, {"stone_sword", "o_bate"}}) {
+                aqui(s, "item replace entity @s weapon.mainhand with minecraft:" + arma[0] + "[minecraft:item_model=\"necropolis:" + arma[1] + "\"]");
+                juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+                juego.waitTicks(30);
+                juego.takeScreenshot(arma[1] + "_primera");
+                juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+                juego.waitTicks(20);
+                juego.takeScreenshot(arma[1] + "_frente");
+            }
+            juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
             // Vías: ¿hay riel en toda la distancia visible?
             rieles(juego, "AL APARECER");
             // ¿Cuántas veces pasa un tren de superficie en 60 segundos?
