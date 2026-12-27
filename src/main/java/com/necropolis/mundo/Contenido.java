@@ -126,6 +126,10 @@ final class Contenido {
             }
         }
         if (t % 20 != 0) return;
+        // La barra del jefe desaparece si ya no hay uno cerca de alguien.
+        boolean jefeCerca = s.getPlayerList().getPlayers().stream().anyMatch(j -> !j.level()
+                .getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(30), m -> m.isAlive() && m.entityTags().contains("nz_jefe")).isEmpty());
+        if (!jefeCerca) cmd(s, "bossbar remove necropolis:jefe");
         cmd(s, "execute at @e[type=minecraft:marker,tag=nz_incendio] run particle minecraft:flame ~ ~3 ~ 2 3 2 0.02 120 force");
         cmd(s, "execute at @e[type=minecraft:marker,tag=nz_incendio] run particle minecraft:large_smoke ~ ~8 ~ 2 4 2 0.02 80 force");
         cmd(s, "execute at @e[type=minecraft:marker,tag=nz_incendio] run playsound minecraft:block.fire.ambient block @a ~ ~ ~ 2 1");

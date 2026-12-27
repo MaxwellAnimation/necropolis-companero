@@ -125,9 +125,10 @@ public class Prueba implements FabricClientGameTest {
             aqui(s, "execute store result score #v nz_var run attribute @s minecraft:max_health get");
             aqui(s, "execute if score #v nz_var matches 24 run say PRUEBA MEJORA OK");
             aqui(s, "execute if items entity @s container.* jeg:pistol_ammo run say PRUEBA KIT OK");
-            aqui(s, "summon minecraft:villager ~2 ~-2 ~ {NoAI:1b,Tags:[\"nz_refugiado\"]}");
+            aqui(s, "tp @s 30 64 9 -90 10");
+            juego.waitTicks(20);
+            aqui(s, "summon minecraft:villager ~2 ~ ~ {NoAI:1b,Tags:[\"nz_refugiado\"]}");
             aqui(s, "item replace entity @s weapon.mainhand with minecraft:bread 3");
-            aqui(s, "tp @s ~ ~-2 ~ -90 10");
             juego.waitTicks(30);
             juego.getInput().pressKey(o -> o.keyUse);
             juego.waitTicks(20);
