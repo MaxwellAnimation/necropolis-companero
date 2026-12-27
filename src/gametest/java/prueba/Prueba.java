@@ -39,6 +39,7 @@ public class Prueba implements FabricClientGameTest {
             }
             juego.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
+            s.runCommand("difficulty easy");
             // Tanda 1: sed, comida, cura, pilas, cuervos, luces.
             System.setProperty("nz.rapido", "true");
             aqui(s, "tp @s 30 66 9 -90 20");
@@ -78,6 +79,7 @@ public class Prueba implements FabricClientGameTest {
             aqui(s, "scoreboard players set @s nz_sed 100");
             s.runCommand("gamemode creative @a");
 
+            s.runCommand("difficulty easy");
             // Tanda 2: divisible, jefe por fases, lugares, alambre, temblor, logros.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "summon minecraft:zombie ~4 ~-2 ~ {NoAI:1b,Tags:[\"nz_listo\",\"nz_divide\"]}");
@@ -112,6 +114,14 @@ public class Prueba implements FabricClientGameTest {
             aqui(s, "function necropolis:kit");
             s.runCommand("kill @e[type=#necropolis:zombis]");
             s.runCommand("kill @e[tag=nz_incendio]");
+
+            // Variantes de zombis: deben aparecer ciegos y divisibles.
+            for (int i = 0; i < 60; i++) aqui(s, "summon minecraft:zombie ~3 ~-2 ~3 {NoAI:1b}");
+            juego.waitTicks(20);
+            aqui(s, "execute if entity @e[tag=nz_ciego] run say PRUEBA CIEGO OK");
+            aqui(s, "execute if entity @e[tag=nz_divide] run say PRUEBA VARIANTE DIVIDE OK");
+            s.runCommand("kill @e[type=#necropolis:zombis]");
+            s.runCommand("difficulty peaceful");
 
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
