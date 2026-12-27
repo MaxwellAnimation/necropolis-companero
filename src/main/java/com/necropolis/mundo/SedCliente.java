@@ -11,16 +11,17 @@ import net.minecraft.resources.Identifier;
 
 /** Diez gotas encima de la comida: celestes si has tomado agua, vacías si tienes sed. */
 public class SedCliente implements ClientModInitializer {
+    /** o = contorno, # = agua, * = brillo. Punta arriba y base redonda. */
     private static final String[] GOTA = {
-        "....#....",
-        "...###...",
-        "...###...",
-        "..#####..",
-        ".#######.",
-        ".#######.",
-        ".#######.",
-        "..#####..",
-        ".........",
+        "....o....",
+        "...o#o...",
+        "...o#o...",
+        "..o###o..",
+        ".o#*###o.",
+        ".o#*###o.",
+        ".o#####o.",
+        "..o###o..",
+        "...ooo...",
     };
     private static int sed = -1;
 
@@ -44,17 +45,13 @@ public class SedCliente implements ClientModInitializer {
             int llena = medias - i * 2; // 2 o más: entera; 1: media
             for (int fila = 0; fila < GOTA.length; fila++) {
                 for (int col = 0; col < 9; col++) {
-                    if (!dentro(col, fila)) continue;
-                    boolean borde = !dentro(col - 1, fila) || !dentro(col + 1, fila) || !dentro(col, fila - 1) || !dentro(col, fila + 1);
-                    int color = borde ? 0xFF0B2A4A
-                            : llena >= 2 || llena == 1 && col >= 4 ? (col == 3 && fila >= 4 && fila <= 5 ? 0xFFD6F6FF : 0xFF35C5F4) : 0xFF3A3A3A;
+                    char punto = GOTA[fila].charAt(col);
+                    if (punto == '.') continue;
+                    boolean agua = llena >= 2 || llena == 1 && col >= 4;
+                    int color = punto == 'o' ? 0xFF0B2A4A : !agua ? 0xFF3A3A3A : punto == '*' ? 0xFFD6F6FF : 0xFF35C5F4;
                     g.fill(x + col, y + fila, x + col + 1, y + fila + 1, color);
                 }
             }
         }
-    }
-
-    private static boolean dentro(int col, int fila) {
-        return fila >= 0 && fila < GOTA.length && col >= 0 && col < 9 && GOTA[fila].charAt(col) == '#';
     }
 }
