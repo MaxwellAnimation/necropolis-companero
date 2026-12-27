@@ -57,8 +57,6 @@ public class Prueba implements FabricClientGameTest {
                     juego.takeScreenshot("luz_" + modo);
                 }
             }
-            if (true) return;
-
             // Vías: ¿hay riel en toda la distancia visible?
             rieles(juego, "AL APARECER");
             // ¿Cuántas veces pasa un tren de superficie en 60 segundos?
