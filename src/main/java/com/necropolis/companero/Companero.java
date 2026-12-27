@@ -2,6 +2,7 @@ package com.necropolis.companero;
 
 import net.fabricmc.api.ModInitializer;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -74,7 +75,13 @@ public class Companero implements ModInitializer {
                     Chat.elegirSkin(jugador, nuevo);
                     contexto.getSource().sendSuccess(() -> Component.literal("Tu compañero llegó."), false);
                     return 1;
-                }).then(Commands.literal("skin").then(Commands.argument("numero", IntegerArgumentType.integer(1, 10)).executes(contexto -> {
+                }).then(Commands.literal("orden").then(Commands.argument("texto", StringArgumentType.greedyString()).executes(contexto -> {
+                    ServerPlayer jugador = contexto.getSource().getPlayerOrException();
+                    String texto = StringArgumentType.getString(contexto, "texto").toUpperCase(java.util.Locale.ROOT);
+                    jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(48.0),
+                            s -> s.esDe(jugador.getUUID())).forEach(s -> Mando.cumplir(s, jugador, texto));
+                    return 1;
+                }))).then(Commands.literal("skin").then(Commands.argument("numero", IntegerArgumentType.integer(1, 10)).executes(contexto -> {
                     ServerPlayer jugador = contexto.getSource().getPlayerOrException();
                     int numero = IntegerArgumentType.getInteger(contexto, "numero");
                     jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(32.0),

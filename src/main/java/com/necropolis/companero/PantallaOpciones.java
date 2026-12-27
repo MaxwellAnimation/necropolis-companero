@@ -40,6 +40,7 @@ public class PantallaOpciones extends Screen {
         interruptor(x - 104, 74, "Gusano", config.gusano, v -> config.gusano = v);
         interruptor(x - 104, 98, "Trenes", config.trenes, v -> config.trenes = v);
         interruptor(x - 104, 122, "Aldeanos", config.aldeanos, v -> config.aldeanos = v);
+        interruptor(x - 104, 146, "Control IA", config.control_ia, v -> config.control_ia = v);
         campo(x, 74, "API key", config.api_key, valor -> config.api_key = valor);
         campo(x, 106, "Clave de voz (Groq, opcional)", config.api_key_voz, valor -> config.api_key_voz = valor);
         campo(x, 138, "Nombre", config.nombre, valor -> config.nombre = valor);

@@ -6,8 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 
 /** Decide y habla: responde a quien esté cerca y también toma la iniciativa. */
 class Cerebro {
@@ -20,6 +18,7 @@ class Cerebro {
     private boolean ocupado;
     private int proximo = 200;
     private long ultimaPeticion;
+    private int fallos;
 
     Cerebro(Superviviente compa) {
         this.compa = compa;
@@ -34,7 +33,17 @@ class Cerebro {
     /** Se llama cada tick en el servidor. */
     void pensar(ServerLevel mundo) {
         if (compa.tickCount < proximo || ocupado) return;
-        proximo = compa.tickCount + 900 + compa.getRandom().nextInt(900);
+        Config ajustes = Config.leer();
+        boolean manda = ajustes.control_ia && ajustes.api_key != null && !ajustes.api_key.isBlank() && fallos < 3;
+        // Con el control total decide cada pocos segundos; si no, solo comenta de vez en cuando.
+        proximo = compa.tickCount + (manda ? Math.max(6, ajustes.segundos_ia) * 20 : 900 + compa.getRandom().nextInt(900));
+        if (fallos >= 3) {
+            // La IA no responde: vuelve a moverse solo y prueba de nuevo más tarde.
+            compa.ordenar(Superviviente.Modo.LIBRE);
+            fallos = 0;
+            proximo = compa.tickCount + 1200;
+            return;
+        }
         Player dueno = compa.buscarDueno();
         if (!(dueno instanceof ServerPlayer jugador) || compa.distanceToSqr(jugador) > 48 * 48) return;
         Config config = Config.leer();
@@ -45,7 +54,7 @@ class Cerebro {
             decir(config, jugador, FRASES[compa.getRandom().nextInt(FRASES.length)]);
             return;
         }
-        consultar(config, jugador, "(Nadie te habló. Decide tú qué hacer ahora y comenta algo breve y natural, sin repetirte.) " + suceso, false);
+        consultar(config, jugador, "(Nadie te habló. Decide tú qué hacer ahora. Habla solo si aporta algo, sin repetirte.) " + suceso, false);
     }
 
     void responder(Config config, ServerPlayer jugador, String texto) {
@@ -63,46 +72,28 @@ class Cerebro {
         boolean manda = compa.esDe(jugador.getUUID());
         String sistema = "Eres " + config.nombreLimpio() + ", un superviviente con personalidad propia en un apocalipsis zombie de Minecraft. "
                 + "Hablas como una persona, en español, en menos de 25 palabras. Eres prudente: no peleas si vas perdiendo. "
-                + "Decides solo lo que haces; puedes añadir al final etiquetas: [SEGUIR] ir con el jugador; [QUEDARSE] esperar; "
-                + "[EXPLORAR] moverte libre y revisar cofres; [TALAR] cortar un árbol; [ROMPER] romper el bloque que mira el jugador; "
-                + "[PONER] poner un bloque donde él mira; [DAR] entregarle tu mochila (solo si lo pide). "
-                + "Estado: vida " + (int) compa.getHealth() + "/20, enemigos cerca " + compa.enemigos(12.0).size()
-                + ", " + (compa.level().isDarkOutside() ? "de noche" : "de día")
-                + ", vida del jugador " + (int) jugador.getHealth() + "/20, mochila: " + compa.inventario()
-                + ". Conversación reciente: " + String.join(" | ", memoria);
+                + (manda && (config.control_ia || pedido) ? Mando.ACCIONES : "No puedes usar etiquetas ni recibir órdenes de este jugador. ")
+                + " " + Mando.percibir(compa, jugador)
+                + " Conversación y acciones recientes: " + String.join(" | ", memoria);
         IA.preguntar(config, sistema, texto).whenComplete((respuesta, error) ->
                 jugador.level().getServer().execute(() -> {
                     ocupado = false;
                     if (!compa.isAlive()) return;
                     if (error != null) {
+                        fallos++;
                         // Si habla por su cuenta, no llena el chat de errores.
                         Throwable fondo = error.getCause() != null ? error.getCause() : error;
                         if (pedido) jugador.sendSystemMessage(Component.literal("No pude usar la IA: " + fondo.getMessage()));
                         return;
                     }
-                    if (manda) actuar(jugador, respuesta, pedido);
-                    String limpio = respuesta.replaceAll("\\[[A-ZÁÉÍÓÚ]+\\]", "").trim();
+                    fallos = 0;
+                    String limpio = manda && (config.control_ia || pedido) ? Mando.cumplir(compa, jugador, respuesta) : respuesta.replaceAll("\\[[^\\]]*\\]", "").trim();
+                    if (!config.control_ia) compa.soltar();
                     if (limpio.length() > 250) limpio = limpio.substring(0, 250);
                     if (pedido) recordar(texto);
-                    recordar("tú: " + limpio);
+                    recordar("tú: " + respuesta.substring(0, Math.min(160, respuesta.length())));
                     if (!limpio.isEmpty()) decir(config, jugador, limpio);
                 }));
-    }
-
-    private void actuar(ServerPlayer jugador, String respuesta, boolean pedido) {
-        if (respuesta.contains("[QUEDARSE]")) compa.setQuieto(true);
-        if (respuesta.contains("[SEGUIR]") || respuesta.contains("[EXPLORAR]")) {
-            compa.setQuieto(false);
-            compa.terminarTarea();
-        }
-        if (respuesta.contains("[TALAR]")) compa.talar();
-        if (!pedido) return;
-        if (respuesta.contains("[DAR]")) compa.entregar();
-        HitResult mira = jugador.pick(6.0, 1.0f, false);
-        if (mira instanceof BlockHitResult bloque && mira.getType() == HitResult.Type.BLOCK) {
-            if (respuesta.contains("[ROMPER]")) compa.ordenarRomper(bloque.getBlockPos());
-            if (respuesta.contains("[PONER]")) compa.ordenarPoner(bloque.getBlockPos().relative(bloque.getDirection()));
-        }
     }
 
     private void recordar(String linea) {

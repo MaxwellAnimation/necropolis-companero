@@ -53,6 +53,11 @@ public class Superviviente extends PathfinderMob {
     private boolean saludado;
     private UUID dueno;
     private boolean quieto;
+    enum Modo { LIBRE, SEGUIR, QUEDARSE, EXPLORAR, IR, HUIR }
+    private Modo modo = Modo.LIBRE;
+    private BlockPos meta;
+    private int hastaHuida;
+    private boolean agachadoPorIA, corriendoPorIA;
     final Cerebro cerebro = new Cerebro(this);
     private int ultimoCombate;
     final SimpleContainer mochila = new SimpleContainer(36);
@@ -89,6 +94,67 @@ public class Superviviente extends PathfinderMob {
 
     public void setQuieto(boolean valor) {
         quieto = valor;
+    }
+
+    /** Mientras la IA manda, el compañero no decide nada por su cuenta salvo sus reflejos. */
+    boolean dirigido() {
+        return modo != Modo.LIBRE;
+    }
+
+    Modo modo() {
+        return modo;
+    }
+
+    void ordenar(Modo nuevo) {
+        modo = nuevo;
+        quieto = nuevo == Modo.QUEDARSE;
+        meta = null;
+        terminarTarea();
+        if (nuevo != Modo.LIBRE) setTarget(null);
+        getNavigation().stop();
+        if (nuevo == Modo.HUIR) hastaHuida = tickCount + 100;
+    }
+
+    /** Sin control total, lo pedido se cumple y después vuelve a decidir solo. */
+    void soltar() {
+        if (modo == Modo.SEGUIR || modo == Modo.EXPLORAR || modo == Modo.QUEDARSE) modo = Modo.LIBRE;
+    }
+
+    void irA(BlockPos punto) {
+        ordenar(Modo.IR);
+        meta = punto;
+    }
+
+    void atacarCercano() {
+        Monster peor = null;
+        for (Monster m : enemigos(16.0)) if (peor == null || m.distanceToSqr(this) < peor.distanceToSqr(this)) peor = m;
+        if (peor == null) return;
+        if (modo == Modo.QUEDARSE || modo == Modo.HUIR) ordenar(Modo.SEGUIR);
+        setTarget(peor);
+    }
+
+    void correr(boolean si) {
+        corriendoPorIA = si;
+    }
+
+    void agacharse(boolean si) {
+        agachadoPorIA = si;
+    }
+
+    private void cumplirModo() {
+        if (modo == Modo.IR && meta != null && getTarget() == null && tickCount % 10 == 0) {
+            if (blockPosition().distSqr(meta) <= 3.0) ordenar(Modo.QUEDARSE);
+            else getNavigation().moveTo(meta.getX() + 0.5, meta.getY(), meta.getZ() + 0.5, corriendoPorIA ? 1.35 : 1.0);
+        }
+        if (modo == Modo.HUIR) {
+            var cerca = enemigos(14.0);
+            if (tickCount > hastaHuida || cerca.isEmpty()) ordenar(Modo.SEGUIR);
+            else if (tickCount % 15 == 0 || getNavigation().isDone()) {
+                var lejos = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 14, 6, cerca.get(0).position());
+                if (lejos != null) getNavigation().moveTo(lejos.x, lejos.y, lejos.z, 1.4);
+            }
+        }
+        if (dirigido()) setSprinting(corriendoPorIA || modo == Modo.HUIR || isSprinting() && modo == Modo.SEGUIR);
     }
 
     public void setSkin(int numero) {
@@ -244,6 +310,7 @@ public class Superviviente extends PathfinderMob {
         // No pelea hasta morir: si está mal o rodeado, suelta la pelea.
         if (enPeligro()) setTarget(null);
         moverseComoJugador(mundo);
+        cumplirModo();
         cerebro.pensar(mundo);
     }
 
@@ -266,14 +333,14 @@ public class Superviviente extends PathfinderMob {
         }
         Player jugador = buscarDueno();
         boolean agachado = jugador != null && jugador.isShiftKeyDown() && distanceToSqr(jugador) < 64.0;
-        setPose(agachado ? Pose.CROUCHING : Pose.STANDING);
+        setPose(agachado || agachadoPorIA ? Pose.CROUCHING : Pose.STANDING);
         boolean avanzando = !getNavigation().isDone();
         if (onGround() && avanzando && (horizontalCollision || (isSprinting() && tickCount % 12 == 0))) getJumpControl().jump();
 
         vida(jugador, peor != null);
 
         // Si de verdad no encuentra camino (escaleras largas, huecos), aparece junto al jugador.
-        if (jugador == null || quieto || getTarget() != null || distanceToSqr(jugador) < 100.0) {
+        if (jugador == null || quieto || dirigido() && modo != Modo.SEGUIR || getTarget() != null || distanceToSqr(jugador) < 100.0) {
             atascado = 0;
             return;
         }
@@ -364,7 +431,7 @@ public class Superviviente extends PathfinderMob {
         return algo;
     }
 
-    private void comer() {
+    void comer() {
         if (getHealth() > getMaxHealth() - 5) return;
         for (int i = 0; i < mochila.getContainerSize(); i++) {
             ItemStack pila = mochila.getItem(i);
@@ -411,7 +478,7 @@ public class Superviviente extends PathfinderMob {
         goalSelector.addGoal(4, new Seguir());
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                (enemigo, mundo) -> !enPeligro() && enemigo.distanceToSqr(this) < 100.0));
+                (enemigo, mundo) -> !dirigido() && !enPeligro() && enemigo.distanceToSqr(this) < 100.0));
         goalSelector.addGoal(5, new Explorar(this));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
@@ -428,12 +495,12 @@ public class Superviviente extends PathfinderMob {
         @Override
         public boolean canUse() {
             objetivo = buscarDueno();
-            return !quieto && objetivo != null && distanceToSqr(objetivo) > 40.0;
+            return !quieto && (!dirigido() || modo == Modo.SEGUIR) && objetivo != null && distanceToSqr(objetivo) > 40.0;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return !quieto && objetivo != null && objetivo.isAlive() && distanceToSqr(objetivo) > 6.0;
+            return !quieto && (!dirigido() || modo == Modo.SEGUIR) && objetivo != null && objetivo.isAlive() && distanceToSqr(objetivo) > 6.0;
         }
 
         @Override

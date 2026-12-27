@@ -23,7 +23,7 @@ class Explorar extends Goal {
 
     @Override
     public boolean canUse() {
-        if (compa.estaQuieto() || compa.getTarget() != null || --descanso > 0) return false;
+        if (compa.estaQuieto() || compa.dirigido() && compa.modo() != Superviviente.Modo.EXPLORAR || compa.getTarget() != null || --descanso > 0) return false;
         descanso = 40 + compa.getRandom().nextInt(60);
         cofre = buscarCofre();
         if (cofre != null) return true;

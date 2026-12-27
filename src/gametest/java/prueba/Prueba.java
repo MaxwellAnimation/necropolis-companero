@@ -78,6 +78,23 @@ public class Prueba implements FabricClientGameTest {
             aqui(s, "scoreboard players set @s nz_sed 100");
             s.runCommand("gamemode creative @a");
 
+            // Compañero: cumple las mismas órdenes que le da la IA.
+            aqui(s, "tp @s 30 66 9 -90 20");
+            aqui(s, "companero");
+            juego.waitTicks(40);
+            aqui(s, "companero orden [IR 40 64 9]");
+            juego.waitTicks(100);
+            aqui(s, "execute if entity @e[type=necropolis_companero:superviviente,x=40,y=64,z=9,distance=..3] run say PRUEBA ORDEN IR OK");
+            aqui(s, "companero orden [QUEDARSE] [SALUDAR]");
+            aqui(s, "tp @s 24 66 9");
+            juego.waitTicks(100);
+            aqui(s, "execute if entity @e[type=necropolis_companero:superviviente,x=40,y=64,z=9,distance=..3] run say PRUEBA ORDEN QUEDARSE OK");
+            aqui(s, "companero orden [SEGUIR] [CORRER]");
+            juego.waitTicks(120);
+            aqui(s, "execute if entity @e[type=necropolis_companero:superviviente,distance=..6] run say PRUEBA ORDEN SEGUIR OK");
+            juego.takeScreenshot("companero_ordenes");
+            s.runCommand("kill @e[type=necropolis_companero:superviviente]");
+
             // Linterna: clic derecho en cada modo y con cada tipo de linterna.
             aqui(s, "tp @s 30 66 9 -90 25");
             s.runCommand("time set midnight");

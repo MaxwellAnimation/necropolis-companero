@@ -17,6 +17,8 @@ public class Config {
     public String proveedor = "groq";
     public String api_key = "";
     public String modelo = "";
+    public boolean control_ia = true;
+    public int segundos_ia = 10;
     public String nombre = "Compa";
     public boolean voz = true;
     public String api_key_voz = "";
