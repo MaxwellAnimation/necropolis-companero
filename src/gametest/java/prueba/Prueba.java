@@ -115,6 +115,42 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("kill @e[type=#necropolis:zombis]");
             s.runCommand("kill @e[tag=nz_incendio]");
 
+            // Clases y reputación.
+            aqui(s, "tp @s 30 66 9 -90 10");
+            s.runCommand("gamemode survival @a");
+            juego.waitTicks(30);
+            aqui(s, "scoreboard players set @s nz_elegir 2");
+            juego.waitTicks(50);
+            aqui(s, "execute if score @s nz_clase matches 2 run say PRUEBA CLASE OK");
+            aqui(s, "execute store result score #v nz_var run attribute @s minecraft:max_health get");
+            aqui(s, "execute if score #v nz_var matches 24 run say PRUEBA MEJORA OK");
+            aqui(s, "execute if items entity @s container.* jeg:pistol_ammo run say PRUEBA KIT OK");
+            aqui(s, "summon minecraft:villager ~2 ~-2 ~ {NoAI:1b,Tags:[\"nz_refugiado\"]}");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:bread 3");
+            aqui(s, "tp @s ~ ~-2 ~ -90 10");
+            juego.waitTicks(30);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(20);
+            aqui(s, "execute if score @s nz_rep matches 8 run say PRUEBA REPUTACION SUBE OK");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:air");
+            aqui(s, "give @s minecraft:iron_ingot 10");
+            juego.waitTicks(10);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(20);
+            juego.takeScreenshot("tienda");
+            aqui(s, "scoreboard players set @s nz_elegir 11");
+            juego.waitTicks(30);
+            aqui(s, "execute store result score #h nz_var run clear @s minecraft:iron_ingot 0");
+            aqui(s, "execute if score #h nz_var matches 8 run say PRUEBA COMPRA OK");
+            for (int i = 0; i < 3; i++) {
+                aqui(s, "damage @e[tag=nz_refugiado,limit=1] 1 minecraft:player_attack by @s");
+                juego.waitTicks(15);
+            }
+            juego.waitTicks(30);
+            aqui(s, "execute if score @s nz_rep matches ..-30 if entity @e[tag=nz_bandido,distance=..16] run say PRUEBA REPUTACION BAJA OK");
+            s.runCommand("kill @e[tag=nz_bandido]");
+            s.runCommand("gamemode creative @a");
+
             // Variantes de zombis: deben aparecer ciegos y divisibles.
             for (int i = 0; i < 60; i++) aqui(s, "summon minecraft:zombie ~3 ~-2 ~3 {NoAI:1b}");
             juego.waitTicks(20);

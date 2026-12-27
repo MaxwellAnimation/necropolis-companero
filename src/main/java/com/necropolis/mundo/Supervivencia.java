@@ -156,6 +156,8 @@ final class Supervivencia {
     private static void linterna(MinecraftServer s, ServerPlayer j, boolean vivo) {
         if (!vivo || !j.entityTags().contains("nz_lamp")) return;
         if (!marcado(j.getMainHandItem(), "nz_linterna") && !marcado(j.getOffhandItem(), "nz_linterna")) return;
+        // Al mecánico le dura el doble.
+        if (valor(s, j, "nz_clase", 0) == 3 && s.getTickCount() % 40 == 0) return;
         int pila = Math.max(0, valor(s, j, "nz_pila", PILA_LLENA) - 1); // una pila dura 10 minutos
         poner(s, j, "nz_pila", pila);
         if (pila == 0) {
