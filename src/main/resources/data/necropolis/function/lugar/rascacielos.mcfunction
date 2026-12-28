@@ -30,3 +30,4 @@ summon minecraft:zombie ~8 ~11 ~8
 summon minecraft:zombie ~8 ~21 ~8
 summon minecraft:zombie ~8 ~1 ~8
 summon minecraft:zombie ~5 ~1 ~14
+execute positioned ~8 ~1 ~8 unless entity @e[tag=nz_jefe,distance=..200] run function necropolis:invocar/alcalde_jefe

@@ -37,3 +37,4 @@ setblock ~10 ~6 ~8 minecraft:sea_lantern
 summon minecraft:zombie ~8 ~1 ~8
 summon minecraft:zombie ~5 ~1 ~14
 summon minecraft:zombie ~10 ~1 ~14
+execute positioned ~8 ~1 ~8 unless entity @e[tag=nz_jefe,distance=..200] run function necropolis:invocar/director_jefe

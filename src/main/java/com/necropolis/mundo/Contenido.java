@@ -142,13 +142,16 @@ final class Contenido {
     private static void jefe(MinecraftServer s, Mob m) {
         String quien = m.getStringUUID();
         float parte = m.getHealth() / m.getMaxHealth();
-        cmd(s, "bossbar add necropolis:jefe {text:\"Jefe Cirujano\",color:\"red\"}");
+        String nombre = m.getName().getString();
+        cmd(s, "bossbar add necropolis:jefe {text:\"Jefe\",color:\"red\"}");
+        cmd(s, "bossbar set necropolis:jefe name {text:\"" + nombre + "\",color:\"red\"}");
         cmd(s, "execute at " + quien + " run bossbar set necropolis:jefe players @a[distance=..30]");
         cmd(s, "bossbar set necropolis:jefe value " + Math.round(parte * 100));
         if (parte < 0.66f && !m.entityTags().contains("nz_fase2")) {
             m.addTag("nz_fase2");
             cmd(s, "effect give " + quien + " minecraft:speed infinite 1");
-            cmd(s, "execute at " + quien + " run function necropolis:invocar/enfermera");
+            String ayuda = m.entityTags().contains("nz_alcalde") ? "policia" : m.entityTags().contains("nz_director") ? "colegial" : "enfermera";
+            cmd(s, "execute at " + quien + " run function necropolis:invocar/" + ayuda);
             cmd(s, "execute at " + quien + " run playsound minecraft:entity.wither.ambient hostile @a ~ ~ ~ 1 1.4");
         }
         if (parte < 0.33f && !m.entityTags().contains("nz_fase3")) {

@@ -64,6 +64,14 @@ execute if score @s nz_var matches 61 at @s run function necropolis:zombi/arana
 execute if score @s nz_var matches 62 at @s run function necropolis:zombi/flor_carne
 execute if score @s nz_var matches 63 at @s run function necropolis:zombi/ojo_errante
 execute if score @s nz_var matches 64 at @s run function necropolis:zombi/jirafa
-execute store result score @s nz_var run random value 1..16
+execute store result score @s nz_var run random value 1..36
 execute if score @s nz_var matches 1 run function necropolis:zombi/ciego
 execute if score @s nz_var matches 2 run function necropolis:zombi/divide
+execute if score @s nz_var matches 3 run function necropolis:zombi/buzo
+execute if score @s nz_var matches 4 run function necropolis:zombi/electrico
+execute if score @s nz_var matches 5 run function necropolis:zombi/chatarra
+execute if score @s nz_var matches 6 run function necropolis:zombi/ladron
+execute if score @s nz_var matches 7 run function necropolis:zombi/pegajoso
+execute if score @s nz_var matches 8 run function necropolis:zombi/revive
+execute if score @s nz_var matches 9 run function necropolis:zombi/gigante
+execute if score @s nz_var matches 10 if entity @a[distance=12..] run function necropolis:invocar/ratas

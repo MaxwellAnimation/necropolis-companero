@@ -1,4 +1,4 @@
-summon minecraft:husk ~ ~ ~ {Tags:["nz_listo","nz_nuevo","nz_perro"],PersistenceRequired:0b}
+summon minecraft:husk ~ ~ ~ {Tags:["nz_listo","nz_nuevo","nz_perro","nz_salta"],PersistenceRequired:0b,CustomName:"Perro infectado"}
 attribute @e[tag=nz_nuevo,limit=1,sort=nearest] minecraft:max_health base set 14
 attribute @e[tag=nz_nuevo,limit=1,sort=nearest] minecraft:scale base set 0.45
 attribute @e[tag=nz_nuevo,limit=1,sort=nearest] minecraft:movement_speed base set 0.34

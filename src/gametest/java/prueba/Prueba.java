@@ -173,6 +173,44 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("kill @e[type=#necropolis:zombis]");
             s.runCommand("difficulty peaceful");
 
+            // Lista 2, tanda 1: infectados nuevos, jefes con botín y ladrón.
+            s.runCommand("difficulty easy");
+            aqui(s, "tp @s 30 64 9 -90 10");
+            juego.waitTicks(20);
+            for (String v : new String[]{"buzo", "electrico", "chatarra", "pegajoso", "gigante"}) {
+                aqui(s, "summon minecraft:zombie ~5 ~ ~ {NoAI:1b,Tags:[\"nz_listo\",\"nz_n\"]}");
+                aqui(s, "execute as @e[tag=nz_n] at @s run function necropolis:zombi/" + v);
+                juego.waitTicks(10);
+                juego.takeScreenshot("z_" + v);
+                s.runCommand("kill @e[type=#necropolis:zombis]");
+                juego.waitTicks(25);
+            }
+            aqui(s, "summon minecraft:zombie ~4 ~ ~ {NoAI:1b,Tags:[\"nz_listo\",\"nz_revive\"]}");
+            juego.waitTicks(10);
+            s.runCommand("kill @e[tag=nz_revive]");
+            juego.waitTicks(140);
+            aqui(s, "execute if entity @e[tag=nz_revivido] run say PRUEBA REVIVE OK");
+            s.runCommand("kill @e[type=#necropolis:zombis]");
+            for (String jefe : new String[]{"alcalde_jefe", "director_jefe"}) {
+                aqui(s, "execute positioned ~5 ~ ~ run function necropolis:invocar/" + jefe);
+                juego.waitTicks(20);
+                juego.takeScreenshot(jefe);
+                s.runCommand("kill @e[tag=nz_jefe]");
+                juego.waitTicks(10);
+            }
+            aqui(s, "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:totem_of_undying\"}}] run say PRUEBA BOTIN OK");
+            s.runCommand("kill @e[type=minecraft:item]");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:diamond 1");
+            aqui(s, "effect give @s minecraft:resistance 30 4 true");
+            aqui(s, "summon minecraft:zombie ~1.5 ~ ~ {Tags:[\"nz_listo\",\"nz_ladron\"]}");
+            juego.waitTicks(40);
+            aqui(s, "execute if entity @e[tag=nz_ladron,nbt={equipment:{offhand:{id:\"minecraft:diamond\"}}}] run say PRUEBA LADRON OK");
+            s.runCommand("kill @e[type=#necropolis:zombis]");
+            s.runCommand("kill @e[type=minecraft:item]");
+            s.runCommand("gamemode creative @a");
+            s.runCommand("difficulty peaceful");
+
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "companero");
