@@ -101,7 +101,6 @@ final class Bestias {
                     if (lejos > 6 && lejos < 50) {
                         Vec3 hacia = m.getTarget().position().subtract(m.position()).normalize();
                         m.setDeltaMovement(hacia.x * 0.7, 0.45, hacia.z * 0.7);
-                        m.hurtMarked = true;
                     }
                 }
             }
