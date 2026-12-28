@@ -93,11 +93,12 @@ final class Supervivencia {
                 if (vivo && duro) {
                     sed(servidor, j, t, rapido);
                     frio(j);
+                    cansancio(j);
                 }
                 hud(servidor, j);
                 comando(servidor, "bossbar remove necropolis:sed_" + j.getStringUUID());
                 if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(j, Sed.TIPO)) {
-                    net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, new Sed(vivo && duro ? valor(servidor, j, "nz_sed", 100) : -1));
+                    net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(j, new Sed(vivo && duro ? valor(servidor, j, "nz_sed", 100) : -1, vivo && duro ? energia.getOrDefault(j.getUUID(), 100) : -1));
                 }
             }
             if (vivo && duro && t % (rapido ? 60 : 6000) == 0) pudrir(j);
@@ -121,6 +122,18 @@ final class Supervivencia {
         poner(s, j, "nz_sed", sed);
         if (sed == 0) como(j, "damage @s 1 minecraft:dry_out");
         else if (sed < 20) como(j, "effect give @s minecraft:slowness 3 0 true");
+    }
+
+    // ---------- Cansancio ----------
+    private static final Map<UUID, Integer> energia = new HashMap<>();
+
+    /** Correr cansa; caminar recupera de a poco y quedarse agachado o dormir, mucho. Se llama una vez por segundo. */
+    private static void cansancio(ServerPlayer j) {
+        int e = energia.getOrDefault(j.getUUID(), 100);
+        e += j.isSleeping() ? 25 : j.isSprinting() ? -3 : j.isShiftKeyDown() || j.isPassenger() ? 6 : 2;
+        e = Math.max(0, Math.min(100, e));
+        energia.put(j.getUUID(), e);
+        if (e < 15) como(j, "effect give @s minecraft:slowness 3 0 true");
     }
 
     // ---------- Frío ----------

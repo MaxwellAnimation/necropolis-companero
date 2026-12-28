@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["PPP", "S S", "S S"], "key": {"P": "#minecraft:planks", "S": "minecraft:stick"}, "result": {"id": "minecraft:stick", "count": 1, "components": {"minecraft:item_name": {"text": "Torre de vigilancia", "color": "aqua"}, "minecraft:custom_data": {"nz_torre": true}, "minecraft:item_model": "minecraft:scaffolding"}}}

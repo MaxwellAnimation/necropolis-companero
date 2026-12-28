@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["I", "G", "I"], "key": {"I": "minecraft:iron_nugget", "G": "minecraft:gunpowder"}, "result": {"id": "minecraft:stick", "count": 2, "components": {"minecraft:item_name": {"text": "Granada de ruido", "color": "aqua"}, "minecraft:custom_data": {"nz_ruido": true}, "minecraft:item_model": "minecraft:firework_star"}}}

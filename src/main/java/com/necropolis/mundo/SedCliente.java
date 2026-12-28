@@ -23,14 +23,25 @@ public class SedCliente implements ClientModInitializer {
         "..o###o..",
         "...ooo...",
     };
-    private static int sed = -1;
+    private static int sed = -1, energia = -1;
 
     @Override
     public void onInitializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(Sed.TIPO, (dato, contexto) -> sed = dato.valor());
-        ClientPlayConnectionEvents.DISCONNECT.register((conexion, cliente) -> sed = -1);
+        ClientPlayNetworking.registerGlobalReceiver(Sed.TIPO, (dato, contexto) -> {
+            sed = dato.valor();
+            energia = dato.energia();
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((conexion, cliente) -> sed = energia = -1);
         HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, Identifier.fromNamespaceAndPath("necropolis", "sed"),
                 (g, tiempo) -> dibujar(g));
+    }
+
+    /** Barra amarilla de energía sobre los corazones; solo aparece cuando no está llena. */
+    private static void energia(GuiGraphicsExtractor g, boolean conArmadura) {
+        if (energia < 0 || energia >= 100) return;
+        int x = g.guiWidth() / 2 - 91, y = g.guiHeight() - (conArmadura ? 56 : 46);
+        g.fill(x, y, x + 81, y + 5, 0xFF1A1A1A);
+        g.fill(x + 1, y + 1, x + 1 + 79 * energia / 100, y + 4, energia < 25 ? 0xFFE0502F : 0xFFF2C12E);
     }
 
     private static void dibujar(GuiGraphicsExtractor g) {
@@ -39,6 +50,7 @@ public class SedCliente implements ClientModInitializer {
         int derecha = g.guiWidth() / 2 + 91, y = g.guiHeight() - 49;
         // Bajo el agua las burbujas ocupan ese sitio: las gotas suben una fila.
         if (jugador.isUnderWater() || jugador.getAirSupply() < jugador.getMaxAirSupply()) y -= 10;
+        energia(g, jugador.getArmorValue() > 0);
         int medias = (sed + 4) / 5;
         for (int i = 0; i < 10; i++) {
             int x = derecha - i * 8 - 9;

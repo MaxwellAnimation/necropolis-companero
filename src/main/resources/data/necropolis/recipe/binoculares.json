@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["G G", "III", "G G"], "key": {"G": "minecraft:glass", "I": "minecraft:iron_nugget"}, "result": {"id": "minecraft:spyglass", "count": 1, "components": {"minecraft:item_name": {"text": "Binoculares", "color": "aqua"}, "minecraft:custom_data": {"nz_binoculares": true}}}}

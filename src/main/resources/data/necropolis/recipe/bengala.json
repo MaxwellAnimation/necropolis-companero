@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["R", "P", "S"], "key": {"R": "minecraft:redstone", "P": "minecraft:paper", "S": "minecraft:stick"}, "result": {"id": "minecraft:stick", "count": 2, "components": {"minecraft:item_name": {"text": "Bengala", "color": "aqua"}, "minecraft:custom_data": {"nz_bengala": true}, "minecraft:item_model": "minecraft:redstone_torch"}}}

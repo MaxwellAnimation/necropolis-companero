@@ -211,6 +211,47 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("gamemode creative @a");
             s.runCommand("difficulty peaceful");
 
+            // Lista 2, tanda 2: refugio, torre, alarma y asalto, visita, traidor y objetos.
+            s.runCommand("difficulty easy");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "tp @s 30 64 9 -90 45");
+            aqui(s, "effect give @s minecraft:resistance 60 4 true");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:stick[custom_data={nz_bandera:1b}]");
+            juego.waitTicks(30);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(20);
+            aqui(s, "execute if score @s nz_base matches 1 run say PRUEBA REFUGIO OK");
+            System.setProperty("nz.ataque", "true");
+            juego.waitTicks(80);
+            aqui(s, "execute if entity @e[tag=nz_asalto] run say PRUEBA ASALTO OK");
+            s.runCommand("kill @e[type=#necropolis:zombis]");
+            System.setProperty("nz.visita", "true");
+            juego.waitTicks(80);
+            aqui(s, "execute if entity @e[tag=nz_visita,distance=..10] run say PRUEBA VISITA OK");
+            aqui(s, "tp @s ~ ~ ~ -40 10");
+            juego.waitTicks(10);
+            juego.takeScreenshot("visita");
+            aqui(s, "scoreboard players set @s nz_elegir 21");
+            juego.waitTicks(40);
+            aqui(s, "execute if entity @e[tag=nz_vive] run say PRUEBA ACEPTAR OK");
+            aqui(s, "tag @e[tag=nz_vive] add nz_traidor");
+            System.setProperty("nz.traicion", "true");
+            juego.waitTicks(220);
+            aqui(s, "execute if entity @e[tag=nz_bandido] run say PRUEBA TRAIDOR OK");
+            s.runCommand("kill @e[tag=nz_bandido]");
+            aqui(s, "tp @s 30 64 9 -90 45");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:stick[custom_data={nz_torre:1b}]");
+            juego.waitTicks(20);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(20);
+            aqui(s, "tp @s 24 68 9 -90 -10");
+            juego.waitTicks(10);
+            juego.takeScreenshot("torre");
+            aqui(s, "function necropolis:kit_base");
+            aqui(s, "execute if items entity @s container.* minecraft:spyglass run say PRUEBA KIT BASE OK");
+            s.runCommand("gamemode creative @a");
+            s.runCommand("difficulty peaceful");
+
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "companero");

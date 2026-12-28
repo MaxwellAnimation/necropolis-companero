@@ -189,6 +189,7 @@ final class Gente {
                 poner(j, "nz_elegir", 0);
                 if (pedido >= 1 && pedido <= 4) elegir(j, pedido);
                 else if (pedido >= 11 && pedido <= 14) comprar(j, pedido);
+                else if (pedido == 21 || pedido == 22) Base.responder(j, pedido);
             }
             cmd(s, "scoreboard players enable " + j.getStringUUID() + " nz_elegir");
             int clase = puntos(j, "nz_clase");
