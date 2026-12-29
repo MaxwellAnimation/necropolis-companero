@@ -30,6 +30,9 @@ public class CompaneroCliente implements ClientModInitializer {
             Config config = Config.leer();
             String prefijo = "<" + config.nombreLimpio() + "> ";
             String texto = mensaje.getString();
+            if (!texto.startsWith(prefijo)) for (String otro : Persona.NOMBRES) {
+                if (!otro.isEmpty() && texto.startsWith("<" + otro + "> ")) prefijo = "<" + otro + "> ";
+            }
             if (config.voz && !"openai".equals(config.proveedor) && texto.startsWith(prefijo)) {
                 Narrator.getNarrator().say(texto.substring(prefijo.length()), false, 1.0f);
             }

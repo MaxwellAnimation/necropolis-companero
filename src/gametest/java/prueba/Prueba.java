@@ -278,6 +278,59 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("gamemode creative @a");
             s.runCommand("difficulty peaceful");
 
+            // Lista 2, tanda 3: lugares, estadísticas, música y compañeros.
+            s.runCommand("kill @e[type=!player]");
+            juego.waitTicks(20);
+            s.runCommand("difficulty easy");
+            s.runCommand("gamemode creative @a");
+            aqui(s, "tp @s 30 90 40");
+            juego.waitTicks(100);
+            aqui(s, "execute positioned 16 63 32 run function necropolis:lugar/base_militar");
+            aqui(s, "execute positioned 48 63 32 run function necropolis:lugar/mina");
+            aqui(s, "execute positioned 0 63 32 run function necropolis:lugar/refugio_nuclear");
+            juego.waitTicks(10);
+            aqui(s, "execute if block 51 13 34 minecraft:ladder if block 59 13 46 minecraft:chest run say PRUEBA MINA OK");
+            aqui(s, "execute if block 7 48 39 minecraft:ladder if block 12 48 44 minecraft:chest run say PRUEBA NUCLEAR OK");
+            aqui(s, "execute if block 19 64 43 minecraft:chest run say PRUEBA MILITAR OK");
+            s.runCommand("kill @e[type=!player]");
+            aqui(s, "tp @s 24 78 22 0 30");
+            juego.waitTicks(40);
+            juego.takeScreenshot("base_militar");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "tp @s 30 64 9 -90 10");
+            aqui(s, "effect give @s minecraft:resistance 120 4 true");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:book[custom_data={nz_stats:1b}]");
+            juego.waitTicks(20);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(20);
+            juego.takeScreenshot("estadisticas");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:air");
+            aqui(s, "playsound necropolis:musica.ciudad record @s");
+            juego.runOnClient(c -> c.player.connection.sendCommand("companero"));
+            juego.waitTicks(30);
+            juego.runOnClient(c -> c.player.connection.sendCommand("companero"));
+            juego.waitTicks(30);
+            juego.runOnClient(c -> c.player.connection.sendCommand("companero personalidad 3"));
+            juego.waitTicks(40);
+            aqui(s, "execute store result score @s nz_elegir if entity @e[type=necropolis_companero:superviviente]");
+            aqui(s, "execute if score @s nz_elegir matches 2.. run say PRUEBA VARIOS OK");
+            aqui(s, "execute if entity @e[type=necropolis_companero:superviviente,nbt={Personalidad:2}] run say PRUEBA PERSONALIDAD OK");
+            aqui(s, "tp @s ~ ~ ~ -90 10");
+            juego.waitTicks(20);
+            juego.takeScreenshot("companeros");
+            s.runCommand("kill @e[type=necropolis_companero:superviviente]");
+            s.runCommand("gamemode creative @a");
+            s.runCommand("difficulty peaceful");
+
+            // Metro fantasma.
+            System.setProperty("nz.fantasma", "true");
+            s.runCommand("gamemode creative @a");
+            aqui(s, "tp @s 2000 27 17 90 8");
+            juego.waitTicks(300);
+            aqui(s, "execute if entity @e[tag=nz_tren,nbt={Glowing:1b}] run say PRUEBA FANTASMA OK");
+            juego.takeScreenshot("metro_fantasma");
+            System.setProperty("nz.fantasma", "false");
+
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "companero");
@@ -360,6 +413,20 @@ public class Prueba implements FabricClientGameTest {
                 rieles(juego, "VIAJANDO " + i);
             }
             juego.takeScreenshot("sentado");
+            // Palanca de maquinista: detenido y luego en marcha.
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:lever[custom_data={nz_palanca:1b}]");
+            juego.runOnClient(c -> c.player.setXRot(-70));
+            juego.waitTicks(10);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(100);
+            relativo(juego, "PALANCA DETENIDO A");
+            juego.waitTicks(100);
+            relativo(juego, "PALANCA DETENIDO B");
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(100);
+            relativo(juego, "PALANCA LENTO");
+            juego.takeScreenshot("palanca");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:air");
             aqui(s, "ride @s dismount");
 
             // Vías en el servidor, avanzando mucho en las dos direcciones.

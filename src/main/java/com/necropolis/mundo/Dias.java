@@ -20,17 +20,39 @@ final class Dias {
     static void registrar() {
         ServerTickEvents.END_SERVER_TICK.register(Dias::tick);
         ServerLivingEntityEvents.AFTER_DEATH.register((entidad, fuente) -> {
+            if (entidad instanceof net.minecraft.world.entity.monster.Enemy && fuente.getEntity() instanceof ServerPlayer autor) {
+                poner(autor, "nz_bajas", valor(autor, "nz_bajas") + 1);
+                if (entidad.entityTags().contains("nz_alcalde") || entidad.entityTags().contains("nz_director")) {
+                    poner(autor, "nz_jefes", valor(autor, "nz_jefes") + 1);
+                }
+            }
             if (!(entidad instanceof ServerPlayer j)) return;
             int dias = valor(j, "nz_vivo") / SEGUNDOS_POR_DIA;
             poner(j, "nz_vivo", 0);
+            poner(j, "nz_muertes", valor(j, "nz_muertes") + 1);
             decir(j, "Sobreviviste " + dias + (dias == 1 ? " día" : " días") + ". Tu récord: " + valor(j, "nz_record") + ".", "gold");
         });
         UseItemCallback.EVENT.register((jugador, mundo, mano) -> {
             CustomData datos = jugador.getItemInHand(mano).get(DataComponents.CUSTOM_DATA);
+            if (datos != null && datos.copyTag().contains("nz_stats")) {
+                if (jugador instanceof ServerPlayer j) estadisticas(j);
+                return InteractionResult.SUCCESS;
+            }
             if (datos == null || !datos.copyTag().contains("nz_tabla")) return InteractionResult.PASS;
             if (jugador instanceof ServerPlayer j) alternar(j);
             return InteractionResult.SUCCESS;
         });
+    }
+
+    private static final java.util.Map<java.util.UUID, net.minecraft.world.phys.Vec3> antes = new java.util.HashMap<>();
+
+    private static void estadisticas(ServerPlayer j) {
+        decir(j, "--- Estadísticas de supervivencia ---", "gold");
+        decir(j, "Días vivo ahora: " + valor(j, "nz_vivo") / SEGUNDOS_POR_DIA + "   Récord: " + valor(j, "nz_record"), "white");
+        decir(j, "Infectados eliminados: " + valor(j, "nz_bajas"), "white");
+        decir(j, "Jefes derrotados: " + valor(j, "nz_jefes"), "white");
+        decir(j, "Bloques recorridos: " + valor(j, "nz_metros"), "white");
+        decir(j, "Veces que has muerto: " + valor(j, "nz_muertes"), "white");
     }
 
     /** Muestra u oculta la tabla a un lado de la pantalla. */
@@ -47,12 +69,20 @@ final class Dias {
     private static void tick(MinecraftServer s) {
         if (s.getTickCount() % 20 != 0) return;
         var tablero = s.getScoreboard();
+        for (String o : new String[]{"nz_bajas", "nz_jefes", "nz_metros", "nz_muertes"}) {
+            if (tablero.getObjective(o) == null) cmd(s, "scoreboard objectives add " + o + " dummy");
+        }
         if (tablero.getObjective("nz_record") == null) {
             cmd(s, "scoreboard objectives add nz_vivo dummy");
             cmd(s, "scoreboard objectives add nz_record dummy {text:\"Días récord\",color:\"gold\"}");
         }
         for (ServerPlayer j : s.getPlayerList().getPlayers()) {
             if (!j.isAlive() || j.isSpectator()) continue;
+            var ultimo = antes.put(j.getUUID(), j.position());
+            if (ultimo != null) {
+                double d = ultimo.distanceTo(j.position());
+                if (d > 0.9 && d < 40) poner(j, "nz_metros", valor(j, "nz_metros") + (int) Math.round(d));
+            }
             int segundos = valor(j, "nz_vivo") + 1;
             poner(j, "nz_vivo", segundos);
             int dias = segundos / SEGUNDOS_POR_DIA;

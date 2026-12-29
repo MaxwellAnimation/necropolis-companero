@@ -66,16 +66,40 @@ public class Companero implements ModInitializer {
                         return 0;
                     }
                     ServerLevel mundo = jugador.level();
+                    var mios = mundo.getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(256.0), s -> s.esDe(jugador.getUUID()));
+                    if (mios.size() >= Persona.NOMBRES.length) {
+                        contexto.getSource().sendSuccess(() -> Component.literal("Ya tienes " + Persona.NOMBRES.length + " compañeros."), false);
+                        return 0;
+                    }
+                    int libre = 0;
+                    while (libre < Persona.NOMBRES.length - 1) {
+                        int n = libre;
+                        if (mios.stream().noneMatch(s -> s.numero == n)) break;
+                        libre++;
+                    }
                     Superviviente nuevo = SUPERVIVIENTE.create(mundo, EntitySpawnReason.COMMAND);
                     if (nuevo == null) return 0;
                     nuevo.snapTo(jugador.blockPosition(), jugador.getYRot(), 0f);
                     nuevo.setOwnerId(jugador.getUUID());
                     nuevo.setSkin(mundo.getRandom().nextInt(Superviviente.TOTAL_SKINS));
+                    nuevo.numero = libre;
+                    nuevo.personalidad = mundo.getRandom().nextInt(Persona.TIPOS.length);
                     mundo.addFreshEntity(nuevo);
+                    Persona.preguntar(jugador);
                     Chat.elegirSkin(jugador, nuevo);
                     contexto.getSource().sendSuccess(() -> Component.literal("Tu compañero llegó."), false);
                     return 1;
-                }).then(Commands.literal("orden").then(Commands.argument("texto", StringArgumentType.greedyString()).executes(contexto -> {
+                }).then(Commands.literal("personalidad").then(Commands.argument("tipo", IntegerArgumentType.integer(1, 4)).executes(contexto -> {
+                    ServerPlayer jugador = contexto.getSource().getPlayerOrException();
+                    int tipo = IntegerArgumentType.getInteger(contexto, "tipo") - 1;
+                    // Cambia al que tengas más cerca.
+                    jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(48.0), s -> s.esDe(jugador.getUUID()))
+                            .stream().min(java.util.Comparator.comparingDouble(jugador::distanceToSqr)).ifPresent(s -> {
+                                s.personalidad = tipo;
+                                Persona.decir(s, "Entendido, seré " + Persona.TIPOS[tipo] + ".");
+                            });
+                    return 1;
+                }))).then(Commands.literal("orden").then(Commands.argument("texto", StringArgumentType.greedyString()).executes(contexto -> {
                     ServerPlayer jugador = contexto.getSource().getPlayerOrException();
                     String texto = StringArgumentType.getString(contexto, "texto").toUpperCase(java.util.Locale.ROOT);
                     jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(48.0),

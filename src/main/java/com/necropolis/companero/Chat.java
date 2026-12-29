@@ -23,8 +23,9 @@ public final class Chat {
         List<Superviviente> cerca = jugador.level().getEntitiesOfClass(Superviviente.class, jugador.getBoundingBox().inflate(48.0));
         if (cerca.isEmpty()) return;
         boolean nombrado = texto.toLowerCase().contains(config.nombreLimpio().toLowerCase());
-        Superviviente compa = cerca.stream().filter(s -> s.esDe(jugador.getUUID())).findFirst()
-                .orElse(nombrado ? cerca.get(0) : null);
+        // Si nombran a uno, contesta ese; si no, el primero que sea tuyo.
+        Superviviente compa = cerca.stream().filter(s -> texto.toLowerCase().contains(s.apodo().toLowerCase())).findFirst()
+                .orElse(cerca.stream().filter(s -> s.esDe(jugador.getUUID())).findFirst().orElse(nombrado ? cerca.get(0) : null));
         if (compa != null) compa.cerebro.responder(config, jugador, texto);
     }
 

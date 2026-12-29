@@ -63,6 +63,12 @@ public class Superviviente extends PathfinderMob {
     final SimpleContainer mochila = new SimpleContainer(36);
     BlockPos destino;
     boolean colocando;
+    int personalidad, animo = 60, numero, proximoAviso, proximoChiste = 200, proximoRecuerdo;
+    final java.util.List<String> recuerdos = new java.util.ArrayList<>();
+
+    String apodo() {
+        return numero <= 0 || numero >= Persona.NOMBRES.length ? Config.leer().nombreLimpio() : Persona.NOMBRES[numero];
+    }
 
     public Superviviente(EntityType<? extends Superviviente> tipo, Level mundo) {
         super(tipo, mundo);
@@ -176,6 +182,10 @@ public class Superviviente extends PathfinderMob {
     protected void addAdditionalSaveData(ValueOutput salida) {
         super.addAdditionalSaveData(salida);
         salida.putInt("Skin", getSkin());
+        salida.putInt("Personalidad", personalidad);
+        salida.putInt("Animo", animo);
+        salida.putInt("Numero", numero);
+        salida.putString("Recuerdos", String.join("|", recuerdos));
         mochila.storeAsItemList(salida.list("Mochila", ItemStack.CODEC));
         if (dueno != null) salida.putString("Dueno", dueno.toString());
     }
@@ -184,6 +194,11 @@ public class Superviviente extends PathfinderMob {
     protected void readAdditionalSaveData(ValueInput entrada) {
         super.readAdditionalSaveData(entrada);
         setSkin(entrada.getIntOr("Skin", 0));
+        personalidad = Math.floorMod(entrada.getIntOr("Personalidad", 0), Persona.TIPOS.length);
+        animo = entrada.getIntOr("Animo", 60);
+        numero = entrada.getIntOr("Numero", 0);
+        recuerdos.clear();
+        for (String r : entrada.getStringOr("Recuerdos", "").split("\\|")) if (!r.isEmpty()) recuerdos.add(r);
         mochila.fromItemList(entrada.listOrEmpty("Mochila", ItemStack.CODEC));
         String id = entrada.getStringOr("Dueno", "");
         if (!id.isEmpty()) dueno = UUID.fromString(id);
@@ -310,11 +325,12 @@ public class Superviviente extends PathfinderMob {
         // No pelea hasta morir: si está mal o rodeado, suelta la pelea.
         if (enPeligro()) setTarget(null);
         moverseComoJugador(mundo);
+        if (tickCount % 20 == 0) Persona.vivir(this, mundo);
         cumplirModo();
         cerebro.pensar(mundo);
     }
 
-    private int golpe, atascado;
+    private int golpe, atascado, bajas;
 
     /** Cosas que hace a la vez que camina: golpear, mirar, agacharse y saltar. */
     private void moverseComoJugador(ServerLevel mundo) {
@@ -328,7 +344,11 @@ public class Superviviente extends PathfinderMob {
                 golpe = 14;
                 swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 doHurtTarget(mundo, peor);
-                if (!peor.isAlive() && cerca.size() == 1) gesto(CELEBRAR);
+                if (!peor.isAlive()) {
+                    Persona.animo(this, 2);
+                    if (++bajas % 10 == 0) Persona.recordar(this, "cuando acabamos con " + bajas + " infectados");
+                    if (cerca.size() == 1) gesto(CELEBRAR);
+                }
             }
         }
         Player jugador = buscarDueno();
@@ -355,7 +375,8 @@ public class Superviviente extends PathfinderMob {
     }
 
     boolean enPeligro() {
-        return getHealth() < 9.0f || (getHealth() < 15.0f && enemigos(6.0).size() >= 4);
+        float limite = personalidad == 0 ? 6.0f : personalidad == 1 ? 13.0f : 9.0f;
+        return getHealth() < limite || (getHealth() < limite + 6.0f && enemigos(6.0).size() >= 4);
     }
 
     List<Monster> enemigos(double radio) {
@@ -365,6 +386,7 @@ public class Superviviente extends PathfinderMob {
     @Override
     public boolean hurtServer(ServerLevel mundo, DamageSource fuente, float dano) {
         boolean herido = super.hurtServer(mundo, fuente, dano);
+        if (herido) Persona.animo(this, -3);
         if (herido && getHealth() < 9.0f) cerebro.suceso("Estás muy herido y te retiras de la pelea.");
         return herido;
     }
@@ -445,13 +467,28 @@ public class Superviviente extends PathfinderMob {
         }
     }
 
+    /** Darle comida le sube el ánimo y lo cura. */
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player jugador, net.minecraft.world.InteractionHand mano) {
+        ItemStack pila = jugador.getItemInHand(mano);
+        if (!pila.has(DataComponents.FOOD)) return super.mobInteract(jugador, mano);
+        if (!level().isClientSide()) {
+            if (!jugador.isCreative()) pila.shrink(1);
+            heal(6.0f);
+            Persona.animo(this, 15);
+            Persona.recordar(this, "cuando me diste comida");
+            gesto(COMER);
+        }
+        return net.minecraft.world.InteractionResult.SUCCESS;
+    }
+
     @Override
     public void die(DamageSource causa) {
         if (level() instanceof ServerLevel) {
             entregar();
             for (EquipmentSlot hueco : EquipmentSlot.values()) {
                 ItemStack pila = getItemBySlot(hueco);
-                if (!pila.isEmpty()) {
+                if (!pila.isEmpty() && !Persona.esRopa(pila)) {
                     mochila.addItem(pila.copy());
                     setItemSlot(hueco, ItemStack.EMPTY);
                 }

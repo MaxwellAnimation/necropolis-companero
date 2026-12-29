@@ -33,9 +33,32 @@ public class Trenes implements ModInitializer {
                 mundo.getServer().createCommandSourceStack().withSuppressedOutput(), texto);
     }
 
+    private static final String[] MARCHAS = {"Detenido", "Lento", "Medio", "Rápido"};
+
+    private static void conducir(ServerPlayer j) {
+        Vagon tren = Vagon.ACTIVOS.stream().filter(v -> !v.isRemoved() && v.level() == j.level() && !v.fantasma
+                && Math.abs(j.getX() - v.getX()) < 16 && Math.abs(j.getZ() - v.getZ()) < 2.5 && Math.abs(j.getY() - v.getY()) < 4)
+                .findFirst().orElse(null);
+        String texto;
+        if (tren == null) {
+            texto = "Sube a un tren para conducirlo.";
+        } else {
+            tren.manual = tren.manual >= 3 ? -1 : tren.manual + 1;
+            texto = tren.manual < 0 ? "Piloto automático" : "Maquinista: " + MARCHAS[tren.manual];
+        }
+        j.sendSystemMessage(net.minecraft.network.chat.Component.literal(texto));
+    }
+
     @Override
     public void onInitialize() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Lineas::vigilar);
+        // Palanca de maquinista: dentro de un tren, cada clic derecho cambia la velocidad.
+        UseItemCallback.EVENT.register((jugador, mundo, mano) -> {
+            CustomData datos = jugador.getItemInHand(mano).get(DataComponents.CUSTOM_DATA);
+            if (datos == null || !datos.copyTag().contains("nz_palanca")) return InteractionResult.PASS;
+            if (jugador instanceof ServerPlayer j) conducir(j);
+            return InteractionResult.SUCCESS;
+        });
         // Linterna: clic derecho enciende o apaga.
         UseItemCallback.EVENT.register((jugador, mundo, mano) -> {
             CustomData datos = jugador.getItemInHand(mano).get(DataComponents.CUSTOM_DATA);

@@ -42,6 +42,9 @@ public class Vagon extends Entity {
     private int espera, sentido = 1, atascado;
     private double recorrido, vel;
     private boolean activado = true, iniciado, antiguo;
+    /** -1 = automático; 0 a 3 = velocidad elegida por el maquinista. */
+    int manual = -1;
+    boolean fantasma;
     /** Distancia mínima entre los centros de dos trenes de la misma línea. */
     private static final double SEPARACION = 44;
 
@@ -159,7 +162,20 @@ public class Vagon extends Entity {
         atascado = libre ? 0 : atascado + 1;
         double paso = 0;
         double margen = huecoDelante() - SEPARACION;
-        if (vel == 0 && espera < 160) {
+        if (manual >= 0) {
+            double quiere = libre && margen > 0 ? manual * 0.3 : 0;
+            vel = vel < quiere ? Math.min(quiere, vel + ACELERA) : Math.max(quiere, vel - ACELERA * 3);
+            paso = libre ? Math.max(0, Math.min(vel, margen)) : 0;
+            recorrido = (recorrido + paso) % TRAMO;
+            boolean abiertas = paso == 0;
+            if (abiertas != entityData.get(PUERTAS)) puertas(mundo, abiertas);
+        } else if (fantasma && libre && activado) {
+            // El metro fantasma no para en ninguna estación.
+            if (entityData.get(PUERTAS)) puertas(mundo, false);
+            vel = Math.min(vel + ACELERA, VMAX);
+            paso = Math.max(0, Math.min(vel, margen));
+            embrujar(mundo);
+        } else if (vel == 0 && espera < 160) {
             if (espera == 1) Trenes.comando(mundo, "execute as " + getStringUUID() + " at @s run function necropolis:tren/parada");
             espera++;
             if (espera == 140) puertas(mundo, false);
@@ -184,6 +200,19 @@ public class Vagon extends Entity {
         // La altura es siempre la de su vía: calle o subterráneo.
         setPos(entityData.get(ORIGEN) + avance, getY() > 45 ? 64 : 25, getZ());
         if (Math.abs(paso) > 0.08) atropellar(mundo);
+    }
+
+    private void embrujar(ServerLevel mundo) {
+        if (tickCount % 10 != 0) return;
+        for (int dx = -12; dx <= 12; dx += 8) {
+            mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, getX() + dx, getY() + 2.5, getZ(), 4, 1.5, 0.6, 1.2, 0.02);
+        }
+        if (tickCount % 80 == 0 || espera != -1) {
+            espera = -1;
+            Trenes.comando(mundo, "execute as " + getStringUUID() + " on passengers run data merge entity @s {Glowing:1b}");
+            Trenes.comando(mundo, "execute at " + getStringUUID() + " run playsound minecraft:ambient.soul_sand_valley.mood ambient @a[distance=..40] ~ ~ ~ 3 0.6");
+            Trenes.comando(mundo, "execute at " + getStringUUID() + " run effect give @a[distance=..20] minecraft:darkness 5 0 true");
+        }
     }
 
     /** Distancia al tren de la misma línea que va delante. */

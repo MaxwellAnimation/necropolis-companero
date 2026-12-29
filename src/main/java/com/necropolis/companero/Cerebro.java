@@ -51,7 +51,7 @@ class Cerebro {
         String suceso = pendiente;
         pendiente = "";
         if (config.api_key == null || config.api_key.isBlank()) {
-            decir(config, jugador, FRASES[compa.getRandom().nextInt(FRASES.length)]);
+            decir(config, jugador, compa.animo < 30 ? "No sé si vamos a salir de esta..." : FRASES[compa.getRandom().nextInt(FRASES.length)]);
             return;
         }
         consultar(config, jugador, "(Nadie te habló. Decide tú qué hacer ahora. Habla solo si aporta algo, sin repetirte.) " + suceso, false);
@@ -70,7 +70,8 @@ class Cerebro {
         ocupado = true;
         ultimaPeticion = System.currentTimeMillis();
         boolean manda = compa.esDe(jugador.getUUID());
-        String sistema = "Eres " + config.nombreLimpio() + ", un superviviente con personalidad propia en un apocalipsis zombie de Minecraft. "
+        String sistema = "Eres " + compa.apodo() + ", un superviviente " + Persona.TIPOS[compa.personalidad] + " en un apocalipsis zombie de Minecraft. "
+                + "Tu ánimo es " + compa.animo + " de 100. Recuerdas: " + String.join(", ", compa.recuerdos) + ". "
                 + "Hablas como una persona, en español, en menos de 25 palabras. Eres prudente: no peleas si vas perdiendo. "
                 + (manda && (config.control_ia || pedido) ? Mando.ACCIONES : "No puedes usar etiquetas ni recibir órdenes de este jugador. ")
                 + " " + Mando.percibir(compa, jugador)
@@ -105,7 +106,7 @@ class Cerebro {
     private void decir(Config config, ServerPlayer jugador, String texto) {
         compa.gesto(Superviviente.HABLAR);
         compa.getLookControl().setLookAt(jugador, 40.0f, 40.0f);
-        Component linea = Component.literal("<" + config.nombreLimpio() + "> " + texto);
+        Component linea = Component.literal("<" + compa.apodo() + "> " + texto);
         for (ServerPlayer otro : jugador.level().players()) {
             if (otro == jugador || otro.distanceToSqr(compa) < 48 * 48) otro.sendSystemMessage(linea);
         }

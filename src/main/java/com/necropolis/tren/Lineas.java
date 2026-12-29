@@ -114,7 +114,13 @@ public final class Lineas {
         int falta = Math.floorMod((parada - centro) * sentido, ESTACION);
         List<Vagon> nuevos = mundo.getEntitiesOfClass(Vagon.class, new AABB(centro - 1, y - 1, z - 1, centro + 2, y + 2, z + 2));
         Vagon.ACTIVOS.addAll(nuevos);
-        for (Vagon tren : nuevos) tren.preparar(falta == 0 ? 0 : ESTACION - falta, falta == 0 ? 0 : 0.7);
+        // De vez en cuando, en el metro, el que llega no es un tren normal.
+        boolean fantasma = metro && (Boolean.getBoolean("nz.fantasma")
+                || mundo.getRandom().nextInt(mundo.isDarkOutside() ? 6 : 20) == 0);
+        for (Vagon tren : nuevos) {
+            tren.preparar(falta == 0 ? 0 : ESTACION - falta, falta == 0 ? 0 : 0.7);
+            tren.fantasma = fantasma;
+        }
         return !nuevos.isEmpty();
     }
 }
