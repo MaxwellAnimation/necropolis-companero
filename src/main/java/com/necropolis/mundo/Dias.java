@@ -110,7 +110,8 @@ final class Dias {
     }
 
     private static void decir(ServerPlayer j, String texto, String color) {
-        cmd(j.level().getServer(), "tellraw " + j.getStringUUID() + " {text:\"" + texto + "\",color:\"" + color + "\"}");
+        var tono = "gold".equals(color) ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.WHITE;
+        j.sendSystemMessage(net.minecraft.network.chat.Component.literal(texto).withStyle(tono));
     }
 
     private static void cmd(MinecraftServer s, String orden) {
