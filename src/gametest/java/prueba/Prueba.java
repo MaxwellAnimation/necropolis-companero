@@ -252,6 +252,27 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("gamemode creative @a");
             s.runCommand("difficulty peaceful");
 
+            // Tabla de días récord.
+            s.runCommand("difficulty easy");
+            s.runCommand("gamemode survival @a");
+            aqui(s, "tp @s 30 64 9 -90 0");
+            juego.waitTicks(30);
+            aqui(s, "scoreboard players set @s nz_vivo 2399");
+            juego.waitTicks(40);
+            aqui(s, "execute if score @s nz_record matches 2 run say PRUEBA RECORD OK");
+            aqui(s, "item replace entity @s weapon.mainhand with minecraft:paper[custom_data={nz_tabla:1b}]");
+            juego.waitTicks(20);
+            juego.getInput().pressKey(o -> o.keyUse);
+            juego.waitTicks(30);
+            juego.takeScreenshot("tabla_record");
+            aqui(s, "damage @s 1000 minecraft:generic_kill");
+            juego.waitTicks(20);
+            aqui(s, "execute if score @s nz_vivo matches 0 if score @s nz_record matches 2 run say PRUEBA RECORD MUERTE OK");
+            juego.runOnClient(c -> c.player.respawn());
+            juego.waitTicks(60);
+            s.runCommand("gamemode creative @a");
+            s.runCommand("difficulty peaceful");
+
             // Compañero: cumple las mismas órdenes que le da la IA.
             aqui(s, "tp @s 30 66 9 -90 20");
             aqui(s, "companero");

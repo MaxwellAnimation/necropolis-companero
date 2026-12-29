@@ -6,3 +6,4 @@ give @s minecraft:paper[minecraft:item_name={text:"Mapa del metro",color:"aqua"}
 give @s minecraft:written_book[minecraft:written_book_content={title:"Guía de supervivencia",author:"Radio Necrópolis",pages:["1. Clic derecho con la linterna la enciende.\n2. Bebe agua: tienes sed.\n3. El mapa del metro te dice dónde está la estación.","4. /companero llama a tu compañero.\n5. En las piedras imán hay ascensores: clic derecho.\n6. Cada 7 días llega la gran horda.","7. /function necropolis:menu abre las opciones."]}]
 give @s minecraft:potion[potion_contents={potion:"minecraft:water"},item_name={text:"Botella de agua",color:"aqua"}] 3
 function necropolis:kit_base
+function necropolis:kit_record

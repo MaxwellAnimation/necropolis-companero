@@ -18,6 +18,7 @@ public class Mundo implements ModInitializer {
         Gente.registrar();
         Bestias.registrar();
         Base.registrar();
+        Dias.registrar();
         CommandRegistrationCallback.EVENT.register((despacho, acceso, entorno) -> despacho.register(
                 Commands.literal("nz_zona").then(Commands.argument("x", IntegerArgumentType.integer())
                         .then(Commands.argument("z", IntegerArgumentType.integer()).executes(c ->
