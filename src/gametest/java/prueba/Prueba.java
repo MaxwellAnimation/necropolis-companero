@@ -253,8 +253,13 @@ public class Prueba implements FabricClientGameTest {
             s.runCommand("difficulty peaceful");
 
             // Tabla de días récord.
+            s.runCommand("kill @e[type=!player]");
+            juego.runOnClient(c -> { if (!c.player.isAlive()) c.player.respawn(); });
+            juego.waitTicks(60);
             s.runCommand("difficulty easy");
             s.runCommand("gamemode survival @a");
+            aqui(s, "effect give @s minecraft:resistance 60 4 true");
+            aqui(s, "effect give @s minecraft:instant_health 1 4 true");
             aqui(s, "tp @s 30 64 9 -90 0");
             juego.waitTicks(30);
             aqui(s, "scoreboard players set @s nz_vivo 2399");
